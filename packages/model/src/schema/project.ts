@@ -9,7 +9,7 @@ import {
   wallSchema,
 } from "./structure";
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
 const MAX_ENTITIES = 5000;
 

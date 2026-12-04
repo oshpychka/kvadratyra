@@ -19,10 +19,26 @@
       "id": "v-1",
       "name": "Варіант 1",
       "plan": {
-        "levels": { "l-1": { "id": "l-1", "name": "1", "elevation": 0 } },
+        "levels": {
+          "l-1": {
+            "id": "l-1",
+            "name": "1",
+            "elevation": 0
+          }
+        },
         "nodes": {
-          "n-1": { "id": "n-1", "levelId": "l-1", "x": 0, "y": 0 },
-          "n-2": { "id": "n-2", "levelId": "l-1", "x": 4000, "y": 0 }
+          "n-1": {
+            "id": "n-1",
+            "levelId": "l-1",
+            "x": 0,
+            "y": 0
+          },
+          "n-2": {
+            "id": "n-2",
+            "levelId": "l-1",
+            "x": 4000,
+            "y": 0
+          }
         },
         "walls": {
           "w-1": {
@@ -35,18 +51,55 @@
             "structureMaterial": "concrete",
             "thickness": 300,
             "height": 2700,
-            "finishLeft": null,
-            "finishRight": { "materialId": "paint", "color": "#f2efe9" }
+            "finishLeft": {
+              "materialId": "paint",
+              "color": "#e8e2d6"
+            },
+            "finishRight": {
+              "materialId": "paint",
+              "color": "#f2efe9"
+            }
           }
         },
-        "openings": {},
-        "rooms": {},
+        "openings": {
+          "o-1": {
+            "id": "o-1",
+            "wallId": "w-1",
+            "catalogId": "window.double",
+            "offset": 1000,
+            "width": 1300,
+            "height": 1400,
+            "sillHeight": 850,
+            "hinge": "left",
+            "swing": "inside"
+          }
+        },
+        "rooms": {
+          "r-1": {
+            "id": "r-1",
+            "levelId": "l-1",
+            "type": "living",
+            "name": null,
+            "wallIds": ["w-1"],
+            "ceilingHeight": null,
+            "floorFinish": {
+              "materialId": "laminate",
+              "color": null
+            },
+            "ceilingFinish": null
+          }
+        },
         "items": {},
         "lights": {}
       }
     }
   ],
   "activeVariantId": "v-1",
-  "estimate": { "lines": [] },
-  "dismissals": { "findings": [], "rules": [] }
+  "estimate": {
+    "lines": []
+  },
+  "dismissals": {
+    "findings": [],
+    "rules": []
+  }
 }

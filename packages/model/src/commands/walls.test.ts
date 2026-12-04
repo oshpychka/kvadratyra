@@ -68,6 +68,8 @@ describe("wall commands", () => {
           sillHeight: 0,
           hinge: "left",
           swing: "inside",
+          sillDepth: null,
+          sashes: [],
         },
       },
     }));

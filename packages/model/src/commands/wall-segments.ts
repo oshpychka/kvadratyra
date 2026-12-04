@@ -5,7 +5,8 @@ import {
   segmentCrossing,
   type Vec,
 } from "@kvadratura/geometry";
-import { createId, updateActivePlan } from "../plan";
+import { createId } from "../plan";
+import { updateLayout } from "../rooms";
 import type { Point2 } from "../schema/primitives";
 import type { Plan } from "../schema/project";
 import type { Wall } from "../schema/structure";
@@ -93,13 +94,22 @@ const resolveEnd = (
     (node) => node.levelId === levelId && distance(node, end) <= JOIN_TOLERANCE,
   );
   if (existing) return [plan, existing.id];
-  const host = segmentsOf(plan, levelId).find(
-    ({ start, end: finish }) =>
-      projectOnSegment(end, start, finish).distance <= JOIN_TOLERANCE,
+  const host = segmentsOf(plan, levelId)
+    .map((segment) => ({
+      ...segment,
+      projection: projectOnSegment(end, segment.start, segment.end),
+    }))
+    .filter(
+      ({ wall, projection }) =>
+        projection.distance <= Math.max(JOIN_TOLERANCE, wall.thickness / 2),
+    )
+    .sort((a, b) => a.projection.distance - b.projection.distance)[0];
+  if (!host) return addNode(plan, levelId, end);
+  const point = roundVec(host.projection.point);
+  const corner = [host.wall.startNodeId, host.wall.endNodeId].find(
+    (nodeId) => distance(plan.nodes[nodeId]!, point) <= host.wall.thickness / 2,
   );
-  return host
-    ? splitWallAt(plan, host.wall.id, end)
-    : addNode(plan, levelId, end);
+  return corner ? [plan, corner] : splitWallAt(plan, host.wall.id, point);
 };
 
 const crossingsAlong = (plan: Plan, levelId: string, start: Vec, end: Vec) =>
@@ -123,6 +133,19 @@ const crossingsAlong = (plan: Plan, levelId: string, start: Vec, end: Vec) =>
     )
     .sort((left, right) => left.crossing.t - right.crossing.t);
 
+const nodesAlong = (plan: Plan, levelId: string, start: Vec, end: Vec) =>
+  Object.values(plan.nodes)
+    .filter((node) => node.levelId === levelId)
+    .map((node) => ({ node, projection: projectOnSegment(node, start, end) }))
+    .filter(
+      ({ node, projection }) =>
+        projection.distance <= JOIN_TOLERANCE &&
+        distance(node, start) > JOIN_TOLERANCE &&
+        distance(node, end) > JOIN_TOLERANCE,
+    )
+    .sort((a, b) => a.projection.t - b.projection.t)
+    .map(({ node }) => node.id);
+
 export const addWallSegment = (
   levelId: string,
   from: WallEnd,
@@ -131,25 +154,21 @@ export const addWallSegment = (
 ): Command => ({
   name: "addWallSegment",
   run: (project) =>
-    updateActivePlan(project, (initial) => {
+    updateLayout(project, (initial) => {
       const [withStart, startId] = resolveEnd(initial, levelId, from);
       const [withEnd, endId] = resolveEnd(withStart, levelId, to);
       if (startId === endId) return initial;
       let plan = withEnd;
       const start = plan.nodes[startId]!;
       const end = plan.nodes[endId]!;
-      const stops: string[] = [startId];
       for (const { segment, crossing } of crossingsAlong(
         plan,
         levelId,
         start,
         end,
-      )) {
-        let nodeId: string;
-        [plan, nodeId] = splitWallAt(plan, segment.wall.id, crossing.point);
-        stops.push(nodeId);
-      }
-      stops.push(endId);
+      ))
+        [plan] = splitWallAt(plan, segment.wall.id, crossing.point);
+      const stops = [startId, ...nodesAlong(plan, levelId, start, end), endId];
       const walls = { ...plan.walls };
       for (let index = 1; index < stops.length; index += 1) {
         const id = createId();
@@ -172,7 +191,7 @@ export const moveNodes = (
 ): Command => ({
   name: "moveNodes",
   run: (project) =>
-    updateActivePlan(project, (plan) => {
+    updateLayout(project, (plan) => {
       const changed = moves.filter(({ nodeId, to }) => {
         const node = plan.nodes[nodeId];
         return node && (node.x !== to.x || node.y !== to.y);
@@ -188,7 +207,7 @@ export const moveNodes = (
 export const setWallLength = (wallId: string, length: number): Command => ({
   name: "setWallLength",
   run: (project) =>
-    updateActivePlan(project, (plan) => {
+    updateLayout(project, (plan) => {
       const wall = plan.walls[wallId];
       const start = wall && plan.nodes[wall.startNodeId];
       const end = wall && plan.nodes[wall.endNodeId];

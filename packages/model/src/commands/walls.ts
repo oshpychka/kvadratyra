@@ -1,4 +1,5 @@
-import { createId, updateActivePlan } from "../plan";
+import { createId } from "../plan";
+import { updateLayout } from "../rooms";
 import type { Point2 } from "../schema/primitives";
 import type { Plan } from "../schema/project";
 import type { Wall } from "../schema/structure";
@@ -46,7 +47,7 @@ export const addWall = ({
 }: WallDraft): Command => ({
   name: "addWall",
   run: (project) =>
-    updateActivePlan(project, (plan) => {
+    updateLayout(project, (plan) => {
       const [withStart, startNodeId] = resolveNode(plan, wall.levelId, start);
       const [withEnd, endNodeId] = resolveNode(withStart, wall.levelId, end);
       return {
@@ -69,7 +70,7 @@ export const addWall = ({
 export const moveNode = (nodeId: string, to: Point2): Command => ({
   name: "moveNode",
   run: (project) =>
-    updateActivePlan(project, (plan) => {
+    updateLayout(project, (plan) => {
       const node = plan.nodes[nodeId];
       if (!node || (node.x === to.x && node.y === to.y)) return plan;
       return {
@@ -85,7 +86,7 @@ export const updateWall = (
 ): Command => ({
   name: "updateWall",
   run: (project) =>
-    updateActivePlan(project, (plan) => {
+    updateLayout(project, (plan) => {
       const wall = plan.walls[wallId];
       if (!wall) return plan;
       return {
@@ -103,7 +104,7 @@ const isNodeUsed = (walls: Plan["walls"], nodeId: string) =>
 export const removeWall = (wallId: string): Command => ({
   name: "removeWall",
   run: (project) =>
-    updateActivePlan(project, (plan) => {
+    updateLayout(project, (plan) => {
       const wall = plan.walls[wallId];
       if (!wall) return plan;
       const walls = Object.fromEntries(

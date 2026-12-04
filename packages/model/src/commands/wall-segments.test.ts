@@ -38,6 +38,26 @@ const wallLengths = (project: Project) => {
 };
 
 describe("addWallSegment", () => {
+  it("joins a wall that ends on the line of a new wall", () => {
+    const stub = draw(base(), { x: 0, y: 1500 }, { x: 2000, y: 1500 });
+    const project = draw(stub, { x: 2000, y: 0 }, { x: 2000, y: 3000 });
+    expect(wallLengths(project)).toEqual([1500, 1500, 2000]);
+    expect(Object.keys(activePlan(project).nodes)).toHaveLength(4);
+  });
+
+  it("joins an end that lands inside another wall's thickness", () => {
+    const host = draw(base(), { x: 0, y: 0 }, { x: 0, y: 3000 });
+    const project = draw(host, { x: 30, y: 1500 }, { x: 2000, y: 1500 });
+    expect(wallLengths(project)).toEqual([1500, 1500, 2000]);
+  });
+
+  it("snaps an end inside a wall near its corner to the corner node", () => {
+    const host = draw(base(), { x: 0, y: 0 }, { x: 0, y: 3000 });
+    const project = draw(host, { x: 20, y: 40 }, { x: 2000, y: 40 });
+    expect(wallLengths(project)).toEqual([2000, 3000]);
+    expect(Object.keys(activePlan(project).nodes)).toHaveLength(3);
+  });
+
   it("draws a free wall with two new nodes", () => {
     const project = draw(base(), { x: 0, y: 0 }, { x: 3000, y: 0 });
     expect(wallLengths(project)).toEqual([3000]);

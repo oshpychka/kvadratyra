@@ -21,7 +21,21 @@ describe("parseProjectFile", () => {
   it("opens a saved version 1 file", () => {
     const project = parseProjectFile(JSON.stringify(fixture));
     expect(project.name).toBe("Квартира на Оболоні");
+    expect(project.formatVersion).toBe(2);
     expect(project.variants[0]?.plan.walls["w-1"]?.thickness).toBe(300);
+  });
+
+  it("fills version 2 defaults when migrating from version 1", () => {
+    const plan = parseProjectFile(JSON.stringify(fixture)).variants[0]!.plan;
+    const room = Object.values(plan.rooms)[0];
+    const opening = Object.values(plan.openings)[0];
+    const finish = Object.values(plan.walls).find(
+      (wall) => wall.finishLeft,
+    )?.finishLeft;
+    expect(room?.ceiling.kind).toBe("flat");
+    expect(room?.baseboard?.height).toBe(80);
+    expect(opening?.sashes).toEqual([]);
+    expect(finish?.pattern).toBe("straight");
   });
 
   it("accepts a freshly created project", () => {

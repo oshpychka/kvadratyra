@@ -6,7 +6,81 @@ type RawProject = Record<string, unknown> & { formatVersion: number };
 
 type Migration = (project: RawProject) => RawProject;
 
-const migrations: Record<number, Migration> = {};
+type RawRecord = Record<string, unknown>;
+
+const finishV2 = (finish: unknown) =>
+  finish && typeof finish === "object"
+    ? {
+        gloss: null,
+        pattern: "straight",
+        scale: 100,
+        rotation: 0,
+        tile: null,
+        ...(finish as RawRecord),
+      }
+    : finish;
+
+const mapValues = (
+  record: unknown,
+  update: (value: RawRecord) => RawRecord,
+): unknown =>
+  record && typeof record === "object"
+    ? Object.fromEntries(
+        Object.entries(record as RawRecord).map(([key, value]) => [
+          key,
+          value && typeof value === "object"
+            ? update(value as RawRecord)
+            : value,
+        ]),
+      )
+    : record;
+
+const planV2 = (plan: RawRecord): RawRecord => ({
+  ...plan,
+  walls: mapValues(plan.walls, (wall) => ({
+    ...wall,
+    finishLeft: finishV2(wall.finishLeft),
+    finishRight: finishV2(wall.finishRight),
+  })),
+  openings: mapValues(plan.openings, (opening) => ({
+    sillDepth: null,
+    sashes: [],
+    ...opening,
+  })),
+  rooms: mapValues(plan.rooms, (room) => ({
+    ceiling: {
+      kind: "flat",
+      boxWidth: 600,
+      boxDrop: 100,
+      ledOn: true,
+      ledTemperature: 3000,
+    },
+    baseboard: { kind: "mdf", height: 80, color: "#f4f2ee" },
+    ...room,
+    floorFinish: finishV2(room.floorFinish),
+    ceilingFinish: finishV2(room.ceilingFinish),
+  })),
+  items: mapValues(plan.items, (item) => ({
+    ...item,
+    parts: mapValues(item.parts, (finish) => finishV2(finish) as RawRecord),
+  })),
+});
+
+const migrations: Record<number, Migration> = {
+  1: (project) => ({
+    ...project,
+    formatVersion: 2,
+    variants: Array.isArray(project.variants)
+      ? project.variants.map((variant: RawRecord) => ({
+          ...variant,
+          plan:
+            variant.plan && typeof variant.plan === "object"
+              ? planV2(variant.plan as RawRecord)
+              : variant.plan,
+        }))
+      : project.variants,
+  }),
+};
 
 export class ProjectFileError extends Error {
   constructor(
