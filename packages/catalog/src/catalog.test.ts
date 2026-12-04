@@ -2,7 +2,12 @@ import { activePlan, projectSchema } from "@kvadratura/model";
 import { describe, expect, it } from "vitest";
 import { canUse } from "./features";
 import { licenseEntrySchema, licenses } from "./licenses";
-import { isMaterialAllowed, materialSchema, materials } from "./materials";
+import {
+  isMaterialAllowed,
+  materialSchema,
+  materials,
+  parquetTextures,
+} from "./materials";
 import { ruleParams, ruleSourceSchema } from "./rule-params";
 import { BOX_DEPTH, BOX_WIDTH, createBoxProject } from "./templates/box";
 
@@ -56,5 +61,18 @@ describe("catalog", () => {
     expect(
       walls.every((wall) => wall.height === project.settings.ceilingHeight),
     ).toBe(true);
+  });
+});
+
+describe("textures", () => {
+  it("has a license entry for every texture", () => {
+    const textureIds = [
+      ...materials.flatMap((material) =>
+        material.texture ? [material.texture.id] : [],
+      ),
+      ...Object.values(parquetTextures).map((texture) => texture.id),
+    ];
+    for (const id of textureIds)
+      expect(licenses.some((entry) => entry.id === `texture.${id}`)).toBe(true);
   });
 });

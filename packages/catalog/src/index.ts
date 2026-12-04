@@ -4,3 +4,6 @@ export * from "./rule-params";
 export * from "./licenses";
 export * from "./features";
 export * from "./templates/box";
+export * from "./openings";
+export * from "./templates/apartment-templates";
+export * from "./templates/starter";

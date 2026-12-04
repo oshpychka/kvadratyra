@@ -315,6 +315,9 @@ importers:
 
   packages/catalog:
     dependencies:
+      '@kvadratura/geometry':
+        specifier: workspace:*
+        version: link:../geometry
       '@kvadratura/model':
         specifier: workspace:*
         version: link:../model
