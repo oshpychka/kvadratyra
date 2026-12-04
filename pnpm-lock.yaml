@@ -327,6 +327,9 @@ importers:
       '@kvadratura/catalog':
         specifier: workspace:*
         version: link:../catalog
+      '@kvadratura/geometry':
+        specifier: workspace:*
+        version: link:../geometry
       '@kvadratura/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -368,10 +371,15 @@ importers:
         specifier: 0.182.0
         version: 0.182.0
 
+  packages/geometry: {}
+
   packages/i18n: {}
 
   packages/model:
     dependencies:
+      '@kvadratura/geometry':
+        specifier: workspace:*
+        version: link:../geometry
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -381,6 +389,9 @@ importers:
       '@kvadratura/catalog':
         specifier: workspace:*
         version: link:../catalog
+      '@kvadratura/geometry':
+        specifier: workspace:*
+        version: link:../geometry
       '@kvadratura/model':
         specifier: workspace:*
         version: link:../model

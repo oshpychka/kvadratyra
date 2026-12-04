@@ -6,7 +6,9 @@ export default defineConfig({
       {
         test: {
           name: "core",
-          include: ["packages/{model,catalog,rules,i18n}/src/**/*.test.ts"],
+          include: [
+            "packages/{geometry,model,catalog,rules,i18n}/src/**/*.test.ts",
+          ],
           environment: "node",
         },
       },

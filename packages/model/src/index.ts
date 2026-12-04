@@ -10,3 +10,4 @@ export * from "./changes";
 export type { Command } from "./commands/command";
 export * from "./commands/project";
 export * from "./commands/walls";
+export * from "./commands/wall-segments";

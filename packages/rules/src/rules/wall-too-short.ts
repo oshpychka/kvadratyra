@@ -1,26 +1,9 @@
 import { ruleParams } from "@kvadratura/catalog";
-import {
-  activePlan,
-  type ChangeSet,
-  type Plan,
-  type Wall,
-} from "@kvadratura/model";
+import { activePlan } from "@kvadratura/model";
 import { createFinding, type Rule } from "../types";
+import { touchedWalls } from "./touched-walls";
 
 const { params, source } = ruleParams["wall.too-short"];
-
-const touchedWalls = (plan: Plan, change: ChangeSet): Wall[] => {
-  const walls = Object.values(plan.walls);
-  if (change.all) return walls;
-  const changedWalls = change.entities.walls;
-  const changedNodes = change.entities.nodes;
-  return walls.filter(
-    (wall) =>
-      changedWalls?.has(wall.id) ||
-      changedNodes?.has(wall.startNodeId) ||
-      changedNodes?.has(wall.endNodeId),
-  );
-};
 
 export const wallTooShort: Rule = {
   id: "wall.too-short",
