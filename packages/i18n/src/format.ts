@@ -1,0 +1,48 @@
+export const NBSP = " ";
+
+const LOCALE = "uk-UA";
+
+const numberFormats = new Map<number, Intl.NumberFormat>();
+
+export const formatNumber = (value: number, maxFractionDigits = 0) => {
+  let format = numberFormats.get(maxFractionDigits);
+  if (!format) {
+    format = new Intl.NumberFormat(LOCALE, {
+      maximumFractionDigits: maxFractionDigits,
+    });
+    numberFormats.set(maxFractionDigits, format);
+  }
+  return format.format(value);
+};
+
+export const withUnit = (value: string, unit: string) =>
+  `${value}${NBSP}${unit}`;
+
+export const mmToCm = (mm: number) => mm / 10;
+
+export const cmToMm = (cm: number) => Math.round(cm * 10);
+
+export const formatLength = (mm: number) =>
+  withUnit(formatNumber(mmToCm(mm), 1), "см");
+
+export const formatArea = (squareMm: number) =>
+  withUnit(formatNumber(squareMm / 1_000_000, 1), "м²");
+
+export const formatPrice = (kop: number) =>
+  withUnit(formatNumber(kop / 100, 2), "грн");
+
+const timeFormat = new Intl.DateTimeFormat(LOCALE, {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+export const formatTime = (date: Date) => timeFormat.format(date);
+
+export const formatDate = (date: Date) => dateFormat.format(date);

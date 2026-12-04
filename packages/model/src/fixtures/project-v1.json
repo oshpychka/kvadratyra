@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "id": "p-1",
+  "name": "Квартира на Оболоні",
+  "objectType": "apartment",
+  "createdAt": "2026-12-01T10:00:00.000Z",
+  "updatedAt": "2026-12-01T10:05:00.000Z",
+  "settings": {
+    "ceilingHeight": 2700,
+    "floor": 9,
+    "floorsTotal": 16,
+    "northAngle": 90,
+    "city": "kyiv"
+  },
+  "residents": [],
+  "pets": [],
+  "variants": [
+    {
+      "id": "v-1",
+      "name": "Варіант 1",
+      "plan": {
+        "levels": { "l-1": { "id": "l-1", "name": "1", "elevation": 0 } },
+        "nodes": {
+          "n-1": { "id": "n-1", "levelId": "l-1", "x": 0, "y": 0 },
+          "n-2": { "id": "n-2", "levelId": "l-1", "x": 4000, "y": 0 }
+        },
+        "walls": {
+          "w-1": {
+            "id": "w-1",
+            "levelId": "l-1",
+            "startNodeId": "n-1",
+            "endNodeId": "n-2",
+            "kind": "exterior",
+            "loadBearing": true,
+            "structureMaterial": "concrete",
+            "thickness": 300,
+            "height": 2700,
+            "finishLeft": null,
+            "finishRight": { "materialId": "paint", "color": "#f2efe9" }
+          }
+        },
+        "openings": {},
+        "rooms": {},
+        "items": {},
+        "lights": {}
+      }
+    }
+  ],
+  "activeVariantId": "v-1",
+  "estimate": { "lines": [] },
+  "dismissals": { "findings": [], "rules": [] }
+}

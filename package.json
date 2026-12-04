@@ -1,0 +1,36 @@
+{
+  "name": "kvadratura",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @kvadratura/web dev",
+    "build": "pnpm --filter @kvadratura/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint apps packages",
+    "format": "prettier --write apps packages .github README.md \"*.{json,mjs,ts}\" pnpm-workspace.yaml",
+    "format:check": "prettier --check apps packages .github README.md \"*.{json,mjs,ts}\" pnpm-workspace.yaml",
+    "test": "vitest run",
+    "e2e": "pnpm --filter @kvadratura/web e2e"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "fake-indexeddb": "6.2.8",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}
