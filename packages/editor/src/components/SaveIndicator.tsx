@@ -1,5 +1,5 @@
 import { formatTime, t } from "@kvadratura/i18n";
-import { Tooltip } from "@kvadratura/ui";
+import { cx, Tooltip } from "@kvadratura/ui";
 import { Cloud, CloudAlert, CloudOff, CloudUpload } from "lucide-react";
 import type { SaveStatus } from "../hooks/useAutosave";
 
@@ -29,13 +29,15 @@ export function SaveIndicator({
     <Tooltip content={text} side="bottom">
       <span
         tabIndex={0}
+        role="status"
+        aria-label={text}
         data-testid="save-indicator"
         data-state={status.kind}
-        className="inline-flex size-11 items-center justify-center rounded-md text-ink-muted"
+        className="inline-flex size-8 items-center justify-center rounded-sm text-ink-subtle"
       >
         <Icon
           aria-hidden="true"
-          className={status.kind === "failed" ? "size-5 text-error" : "size-5"}
+          className={cx("size-4", status.kind === "failed" && "text-error")}
         />
       </span>
     </Tooltip>

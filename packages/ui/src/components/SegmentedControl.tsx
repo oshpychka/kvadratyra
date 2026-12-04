@@ -10,6 +10,8 @@ type SegmentedControlProps<T extends string> = {
   value: T;
   options: Segment<T>[];
   onChange: (value: T) => void;
+  size?: "md" | "sm";
+  stretch?: boolean;
 };
 
 export function SegmentedControl<T extends string>({
@@ -17,21 +19,30 @@ export function SegmentedControl<T extends string>({
   value,
   options,
   onChange,
+  size = "md",
+  stretch = false,
 }: SegmentedControlProps<T>) {
   const name = useId();
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex w-fit rounded-md bg-surface p-1"
+      className={cx(
+        "rounded-md bg-surface p-0.5",
+        stretch ? "flex w-full" : "inline-flex w-fit",
+      )}
     >
       {options.map((option) => (
         <label
           key={option.value}
           className={cx(
-            "relative flex h-9 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-sm px-3 text-sm font-medium transition-colors duration-(--duration-fast) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
+            "relative flex cursor-pointer items-center justify-center gap-1.5 rounded-sm font-medium transition-colors duration-(--duration-fast) has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-accent",
+            size === "md"
+              ? "h-9 min-w-11 px-3 text-sm"
+              : "h-7 min-w-8 px-2.5 text-control",
+            stretch && "flex-1",
             option.value === value
-              ? "bg-canvas text-accent-ink shadow-panel"
+              ? "bg-canvas text-ink shadow-[0_0_0_1px_rgb(28_27_26/0.06),0_1px_2px_rgb(28_27_26/0.08)]"
               : "text-ink-muted hover:text-ink",
           )}
         >

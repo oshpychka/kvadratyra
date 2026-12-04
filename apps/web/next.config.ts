@@ -17,9 +17,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  devIndicators: false,
   transpilePackages: [
     "@kvadratura/catalog",
     "@kvadratura/editor",
+    "@kvadratura/geometry",
     "@kvadratura/i18n",
     "@kvadratura/model",
     "@kvadratura/rules",

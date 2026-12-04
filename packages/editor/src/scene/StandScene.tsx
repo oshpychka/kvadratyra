@@ -32,7 +32,7 @@ export function StandScene({ plan, label, stats }: StandSceneProps) {
       dpr={[1, 2]}
       camera={{ fov: 40, position: [center[0] - 3.5, 9, center[2] + 7.5] }}
     >
-      <color attach="background" args={["#f6f4f1"]} />
+      <color attach="background" args={["#efece7"]} />
       <Environment resolution={128} environmentIntensity={1.4}>
         <Lightformer
           form="rect"

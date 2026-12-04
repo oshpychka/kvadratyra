@@ -1,27 +1,34 @@
 import { t } from "@kvadratura/i18n";
-import { activePlan, canRedo, canUndo } from "@kvadratura/model";
-import { IconButton, Spinner } from "@kvadratura/ui";
-import { Redo2, Undo2 } from "lucide-react";
+import { activePlan } from "@kvadratura/model";
+import { Island, Spinner } from "@kvadratura/ui";
+import { MonitorSmartphone } from "lucide-react";
 import { useState } from "react";
 import { useAutosave } from "../hooks/useAutosave";
 import { useBootProject } from "../hooks/useBootProject";
+import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
 import { useHistoryShortcuts } from "../hooks/useHistoryShortcuts";
 import { useRulesWorker } from "../hooks/useRulesWorker";
+import { PlanCanvas } from "../plan2d/PlanCanvas";
 import type { FrameStats } from "../scene/StatsProbe";
 import { StandScene } from "../scene/StandScene";
+import { useEditorUi } from "../store/editor-ui-store";
 import { selectProject, useProjectStore } from "../store/project-store";
 import { BlockedNotice } from "./BlockedNotice";
-import { CeilingHeightField } from "./CeilingHeightField";
 import { ChecksSummary } from "./ChecksSummary";
+import { Compass } from "./Compass";
+import { DeleteWallDialog } from "./DeleteWallDialog";
 import { DevStatsPanel } from "./DevStatsPanel";
-import { SaveIndicator } from "./SaveIndicator";
+import { ProjectIsland } from "./ProjectIsland";
+import { PropertiesPanel } from "./PropertiesPanel";
+import { ShortcutsDialog } from "./ShortcutsDialog";
+import { ToolRail } from "./ToolRail";
+import { ViewControls } from "./ViewControls";
+import { ViewSwitch } from "./ViewSwitch";
 
 export function Editor({ showDevTools }: { showDevTools: boolean }) {
-  const history = useProjectStore((state) => state.history);
   const project = useProjectStore(selectProject);
   const findings = useProjectStore((state) => state.findings);
-  const undo = useProjectStore((state) => state.undo);
-  const redo = useProjectStore((state) => state.redo);
+  const view = useEditorUi((state) => state.view);
   const [stats, setStats] = useState<FrameStats | null>(null);
   const [continuous, setContinuous] = useState(false);
   const { status, online } = useAutosave(project);
@@ -29,12 +36,13 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
   useBootProject();
   useRulesWorker(project);
   useHistoryShortcuts();
+  useEditorShortcuts();
 
-  if (!history || !project) {
+  if (!project) {
     return (
       <div
         role="status"
-        className="flex h-dvh items-center justify-center gap-3 bg-surface text-ink-muted"
+        className="flex h-dvh items-center justify-center gap-3 bg-paper text-control text-ink-muted"
       >
         <Spinner />
         {t("editor.loading")}
@@ -43,56 +51,66 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-surface">
-      <header
-        aria-label={t("editor.toolbar")}
-        className="flex flex-wrap items-center gap-2 border-b border-line bg-canvas px-4 py-2"
-      >
-        <h1 className="mr-2 truncate text-base font-semibold">
-          {project.name}
-        </h1>
-        <SaveIndicator status={status} online={online} />
-        <IconButton
-          label={t("editor.undo")}
-          icon={<Undo2 className="size-5" />}
-          onClick={undo}
-          disabled={!canUndo(history)}
-        />
-        <IconButton
-          label={t("editor.redo")}
-          icon={<Redo2 className="size-5" />}
-          onClick={redo}
-          disabled={!canRedo(history)}
-        />
-        <div className="ml-auto">
-          <ChecksSummary findings={findings} dismissals={project.dismissals} />
-        </div>
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <main id="main" className="relative min-h-80 flex-1">
+    <div className="relative h-dvh overflow-hidden bg-paper text-ink">
+      <main id="main" className="absolute inset-0">
+        {view === "plan" ? (
+          <PlanCanvas project={project} />
+        ) : (
           <StandScene
             plan={activePlan(project)}
             label={t("editor.view3d")}
             stats={showDevTools ? { continuous, onSample: setStats } : null}
           />
-          {showDevTools && (
+        )}
+      </main>
+
+      <div className="pointer-events-none absolute inset-0 hidden p-3 md:block [&>*]:pointer-events-auto">
+        <header
+          aria-label={t("editor.toolbar")}
+          className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3 [&>*]:pointer-events-auto"
+        >
+          <ProjectIsland name={project.name} status={status} online={online} />
+          <ViewSwitch />
+          <ChecksSummary findings={findings} dismissals={project.dismissals} />
+        </header>
+        <nav className="absolute top-1/2 left-3 -translate-y-1/2">
+          <ToolRail />
+        </nav>
+        <div className="absolute top-17 right-3 bottom-17 flex flex-col">
+          <PropertiesPanel project={project} />
+        </div>
+        <div className="absolute bottom-3 left-3">
+          <ViewControls />
+        </div>
+        {view === "plan" && (
+          <div className="absolute right-3 bottom-3">
+            <Compass northAngle={project.settings.northAngle} />
+          </div>
+        )}
+        {showDevTools && view === "3d" && (
+          <div className="absolute right-3 bottom-3">
             <DevStatsPanel
               stats={stats}
               continuous={continuous}
               onContinuousChange={setContinuous}
             />
-          )}
-        </main>
-        <aside
-          aria-labelledby="editor-properties"
-          className="flex w-full flex-col gap-4 border-t border-line bg-canvas p-4 md:w-80 md:border-t-0 md:border-l"
-        >
-          <h2 id="editor-properties" className="text-base font-semibold">
-            {t("editor.properties")}
-          </h2>
-          <CeilingHeightField heightMm={project.settings.ceilingHeight} />
-        </aside>
+          </div>
+        )}
       </div>
+
+      <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 md:hidden">
+        <Island className="flex flex-col items-center gap-3 p-6 text-center">
+          <MonitorSmartphone
+            aria-hidden="true"
+            className="size-6 text-accent"
+          />
+          <h1 className="text-base font-semibold">{project.name}</h1>
+          <p className="text-sm text-ink-muted">{t("editor.desktopOnly")}</p>
+        </Island>
+      </div>
+
+      <DeleteWallDialog />
+      <ShortcutsDialog />
       <BlockedNotice />
     </div>
   );

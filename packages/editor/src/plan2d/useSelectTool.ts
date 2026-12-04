@@ -1,0 +1,141 @@
+import { add, distance, sub, type Vec } from "@kvadratura/geometry";
+import { activePlan, moveNodes, type Project } from "@kvadratura/model";
+import { useCallback, useRef, useState } from "react";
+import { useEditorUi } from "../store/editor-ui-store";
+import { useProjectStore } from "../store/project-store";
+import { hitNode, hitWall } from "./plan-view";
+import { snapPoint, type SnapResult } from "./snap-point";
+
+type Drag =
+  | { kind: "node"; nodeId: string; moved: boolean }
+  | {
+      kind: "wall";
+      grab: Vec;
+      nodes: { nodeId: string; from: Vec }[];
+      moved: boolean;
+    };
+
+const HANDLE_PX = 8;
+const WALL_PX = 6;
+const DRAG_START_PX = 3;
+const GRID = 10;
+
+const toGrid = (point: Vec): Vec => ({
+  x: Math.round(point.x / GRID) * GRID,
+  y: Math.round(point.y / GRID) * GRID,
+});
+
+export const useSelectTool = (project: Project) => {
+  const plan = activePlan(project);
+  const selection = useEditorUi((state) => state.selection);
+  const select = useEditorUi((state) => state.select);
+  const run = useProjectStore((state) => state.run);
+  const begin = useProjectStore((state) => state.beginTransaction);
+  const commit = useProjectStore((state) => state.commitTransaction);
+  const cancel = useProjectStore((state) => state.cancelTransaction);
+  const drag = useRef<Drag | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const [snap, setSnap] = useState<SnapResult | null>(null);
+
+  const down = useCallback(
+    (point: Vec, scale: number) => {
+      const nodeId = hitNode(plan, point, HANDLE_PX / scale);
+      if (nodeId) {
+        drag.current = { kind: "node", nodeId, moved: false };
+        return true;
+      }
+      const wallId = hitWall(plan, point, WALL_PX / scale);
+      if (!wallId) {
+        select(null);
+        return false;
+      }
+      select({ kind: "wall", id: wallId });
+      const wall = plan.walls[wallId]!;
+      drag.current = {
+        kind: "wall",
+        grab: point,
+        moved: false,
+        nodes: [wall.startNodeId, wall.endNodeId].map((nodeId) => ({
+          nodeId,
+          from: { ...plan.nodes[nodeId]! },
+        })),
+      };
+      return true;
+    },
+    [plan, select],
+  );
+
+  const move = useCallback(
+    (point: Vec, scale: number, freeHand: boolean) => {
+      const current = drag.current;
+      if (!current) {
+        setHoveredNode(hitNode(plan, point, HANDLE_PX / scale));
+        setHovered(hitWall(plan, point, WALL_PX / scale));
+        return;
+      }
+      if (current.kind === "node") {
+        const node = plan.nodes[current.nodeId];
+        if (!node) return;
+        if (!current.moved && distance(node, point) * scale < DRAG_START_PX)
+          return;
+        if (!current.moved) begin();
+        current.moved = true;
+        const result = snapPoint({
+          plan,
+          cursor: point,
+          origin: null,
+          tolerance: 10 / scale,
+          enabled: !freeHand,
+          excludeNodeIds: new Set([current.nodeId]),
+        });
+        setSnap(result);
+        run(moveNodes([{ nodeId: current.nodeId, to: result.point }]));
+        return;
+      }
+      const delta = toGrid(sub(point, current.grab));
+      if (
+        !current.moved &&
+        Math.hypot(delta.x, delta.y) * scale < DRAG_START_PX
+      )
+        return;
+      if (!current.moved) begin();
+      current.moved = true;
+      run(
+        moveNodes(
+          current.nodes.map(({ nodeId, from }) => ({
+            nodeId,
+            to: add(from, delta),
+          })),
+        ),
+      );
+    },
+    [plan, begin, run],
+  );
+
+  const up = useCallback(() => {
+    const current = drag.current;
+    drag.current = null;
+    setSnap(null);
+    if (!current?.moved) return;
+    commit();
+  }, [commit]);
+
+  const abort = useCallback(() => {
+    if (drag.current?.moved) cancel();
+    drag.current = null;
+    setSnap(null);
+  }, [cancel]);
+
+  return {
+    down,
+    move,
+    up,
+    abort,
+    snap,
+    hovered,
+    hoveredNode,
+    selectedId: selection?.kind === "wall" ? selection.id : null,
+    isDragging: () => drag.current?.moved ?? false,
+  };
+};

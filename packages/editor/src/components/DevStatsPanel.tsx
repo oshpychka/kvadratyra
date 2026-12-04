@@ -23,7 +23,7 @@ export function DevStatsPanel({
   ] as const;
 
   return (
-    <div className="absolute top-4 left-4 z-(--z-index-panel) w-64 rounded-md bg-canvas/90 px-3 py-2 text-sm shadow-panel">
+    <div className="w-64 rounded-md bg-canvas px-3 py-2 text-control shadow-island">
       <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 tabular-nums">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">

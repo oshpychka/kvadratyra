@@ -49,3 +49,34 @@ test("invalid height is explained and not applied", async ({ page }) => {
   await expect(ceilingField(page)).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByRole("button", { name: "Скасувати" })).toBeDisabled();
 });
+
+test("draws a wall with a typed length and edits it", async ({ page }) => {
+  await openEditor(page);
+  const plan = page.getByRole("application", { name: "План квартири" });
+  const box = await plan.boundingBox();
+  if (!box) throw new Error("Plan is not visible");
+  const start = { x: box.x + 440, y: box.y + 380 };
+
+  await page.keyboard.press("w");
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.click(start.x, start.y);
+  await page.mouse.move(start.x + 120, start.y + 3, { steps: 4 });
+  await page.keyboard.type("200");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("v");
+
+  const scale = await page.evaluate(() => {
+    const text = document.querySelector("output")?.textContent ?? "100";
+    return (Number.parseInt(text, 10) / 100) * 0.1;
+  });
+  await page.mouse.click(start.x + 1000 * scale, start.y);
+
+  const length = page.getByLabel("Довжина");
+  await expect(length).toHaveValue("200");
+  await length.fill("180");
+  await length.press("Enter");
+  await expect(length).toHaveValue("180");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(length).toHaveValue("200");
+});

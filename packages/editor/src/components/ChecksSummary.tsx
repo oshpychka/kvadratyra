@@ -1,46 +1,60 @@
 import { t, tCount } from "@kvadratura/i18n";
+import type { Dismissals } from "@kvadratura/model";
 import {
   countByLevel,
   splitByVisibility,
   type Finding,
 } from "@kvadratura/rules";
-import type { Dismissals } from "@kvadratura/model";
-import { LevelBadge } from "@kvadratura/ui";
+import { cx, Island } from "@kvadratura/ui";
+import { CircleCheck } from "lucide-react";
 
 type ChecksSummaryProps = {
   findings: Finding[];
   dismissals: Dismissals;
 };
 
+const dots = {
+  error: "bg-error",
+  warning: "bg-warning",
+  hint: "bg-hint",
+} as const;
+
 export function ChecksSummary({ findings, dismissals }: ChecksSummaryProps) {
   const counts = countByLevel(splitByVisibility(findings, dismissals).visible);
-  const isClean = counts.error + counts.warning + counts.hint === 0;
+  const entries = (
+    [
+      ["error", tCount("plural.errors", counts.error), counts.error],
+      ["warning", tCount("plural.warnings", counts.warning), counts.warning],
+      ["hint", tCount("plural.hints", counts.hint), counts.hint],
+    ] as const
+  ).filter(([, , count]) => count > 0);
+
   return (
-    <section
-      aria-label={t("checks.title")}
-      className="flex flex-wrap items-center gap-2"
-    >
-      <span className="text-sm font-medium text-ink-muted">
-        {t("checks.title")}
-      </span>
-      {isClean && (
-        <span className="text-sm text-ink-subtle">{t("checks.empty")}</span>
+    <Island className="flex h-11 items-center gap-3 px-3.5">
+      <h2 className="text-control font-semibold">{t("checks.title")}</h2>
+      <span aria-hidden="true" className="h-5 w-px bg-line" />
+      {entries.length === 0 ? (
+        <span className="flex items-center gap-1.5 text-control text-ink-muted">
+          <CircleCheck aria-hidden="true" className="size-4 text-success" />
+          {t("checks.empty")}
+        </span>
+      ) : (
+        <ul className="flex items-center gap-3">
+          {entries.map(([level, text, count]) => (
+            <li
+              key={level}
+              className="flex items-center gap-1.5 text-control text-ink"
+            >
+              <span
+                aria-hidden="true"
+                className={cx("size-2 rounded-full", dots[level])}
+              />
+              <span className="tabular-nums">{count}</span>
+              <span className="text-ink-muted">{text}</span>
+            </li>
+          ))}
+        </ul>
       )}
-      {counts.error > 0 && (
-        <LevelBadge
-          level="error"
-          text={tCount("plural.errors", counts.error)}
-        />
-      )}
-      {counts.warning > 0 && (
-        <LevelBadge
-          level="warning"
-          text={tCount("plural.warnings", counts.warning)}
-        />
-      )}
-      {counts.hint > 0 && (
-        <LevelBadge level="hint" text={tCount("plural.hints", counts.hint)} />
-      )}
-    </section>
+    </Island>
   );
 }

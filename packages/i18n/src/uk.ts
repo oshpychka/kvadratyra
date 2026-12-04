@@ -35,6 +35,84 @@ export const uk = {
   "editor.ceilingHeightError": "Введіть число від 180 до 600",
   "editor.unitCm": "см",
 
+  "editor.viewMode": "Режим перегляду",
+  "editor.modePlan": "План",
+  "editor.mode3d": "3D",
+  "editor.tools": "Інструменти",
+  "editor.toolSelect": "Вибір",
+  "editor.toolWall": "Стіна",
+  "editor.shortcuts": "Гарячі клавіші",
+  "editor.zoomIn": "Наблизити",
+  "editor.zoomOut": "Віддалити",
+  "editor.zoomFit": "Показати весь план",
+  "editor.zoomLevel": `Масштаб {value}${NBSP}%`,
+  "editor.dimensions": "Розміри",
+  "editor.viewControls": "Керування виглядом",
+  "editor.compass": "Північ",
+  "editor.close": "Закрити",
+  "editor.desktopOnly":
+    "Редактор поки працює на комп’ютері. Відкрийте це посилання на ноутбуці, щоб намалювати план.",
+
+  "plan.label": "План квартири",
+  "plan.roleDescription": "креслення",
+  "plan.wallStartHint": "Клацніть, щоб почати стіну",
+  "plan.typedHint": `Enter: стіна {value}${NBSP}см`,
+
+  "panel.label": "Властивості",
+  "panel.apartment": "Квартира",
+  "panel.floor": "Поверх",
+  "panel.notSet": "Не вказано",
+  "panel.floorsTotal": "Поверхів у будинку",
+  "panel.northAngle": "Північ на плані",
+  "panel.floorError": "Число від −5 до 200",
+  "panel.floorsTotalError": "Число від 1 до 200",
+  "panel.northAngleError": "Кут від 0 до 359",
+  "panel.wall": "Стіна",
+  "panel.newWall": "Нова стіна",
+  "panel.wallLength": "Довжина",
+  "panel.wallThickness": "Товщина",
+  "panel.wallHeight": "Висота",
+  "panel.wallType": "Тип стіни",
+  "panel.lengthError": "Від 5 до 5000 см",
+  "panel.thicknessError": "Від 5 до 100 см",
+  "panel.heightError": "Від 50 до 600 см",
+  "panel.deleteWall": "Видалити стіну",
+  "panel.loadBearingNote":
+    "Несуча стіна. Знесення або проріз потребує проєкту та погодження.",
+  "panel.drawHelp1": "Клацайте на плані, щоб ставити кути.",
+  "panel.drawHelp2": "Подвійний клік, Esc або права кнопка завершують стіну.",
+  "panel.drawHelp3":
+    "Наберіть число і натисніть Enter, щоб задати довжину в сантиметрах.",
+  "panel.drawHelp4": "Shift вимикає прив’язку.",
+  "panel.inheritNote": "Від наявного кута стіна бере тип і товщину сусідньої.",
+
+  "wallKind.partition": "Перегородка",
+  "wallKind.loadBearing": "Несуча",
+  "wallKind.exterior": "Зовнішня",
+
+  "deleteWall.title": "Видалити несучу стіну?",
+  "deleteWall.body":
+    "Знесення несучої стіни в житті потребує проєкту та погодження. Вікна й двері на ній теж зникнуть. Дію можна скасувати.",
+  "deleteWall.confirm": "Видалити",
+  "deleteWall.cancel": "Залишити",
+
+  "shortcuts.select": "Вибір",
+  "shortcuts.wall": "Малювати стіни",
+  "shortcuts.dimensions": "Показати або сховати розміри",
+  "shortcuts.plan": "План",
+  "shortcuts.view3d": "3D",
+  "shortcuts.delete": "Видалити вибране",
+  "shortcuts.escape": "Завершити стіну або зняти вибір",
+  "shortcuts.undo": "Скасувати",
+  "shortcuts.redo": "Повторити",
+  "shortcuts.pan": "Рухати план",
+  "shortcuts.zoom": "Масштаб",
+  "shortcuts.fit": "Показати весь план",
+  "shortcuts.free": "Малювати без прив’язки",
+  "shortcuts.help": "Ця довідка",
+  "keys.space": "Пробіл + мишка",
+  "keys.wheel": "Колесо або щипок",
+
   "save.idle": "Зміни ще не збережено",
   "save.saving": "Зберігається…",
   "save.saved": "Збережено о {time}",
@@ -89,6 +167,9 @@ export const uk = {
 
   "rules.wall.too-short": (params: Params) =>
     `Стіна коротша за ${lengthParam(params, "minLength")}. Зробіть її довшою або видаліть.`,
+
+  "rules.wall.overlap": () =>
+    "Стіни накладаються одна на одну. Посуньте стіну або видаліть зайву.",
 
   "plural.errors": {
     one: "помилка",
