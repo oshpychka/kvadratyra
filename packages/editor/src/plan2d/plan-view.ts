@@ -1,5 +1,9 @@
-import { projectOnSegment, type Vec } from "@kvadratura/geometry";
-import type { Plan, Wall } from "@kvadratura/model";
+import {
+  containsPoint,
+  projectOnSegment,
+  type Vec,
+} from "@kvadratura/geometry";
+import { roomShapes, type Plan, type Wall } from "@kvadratura/model";
 import type { Viewport } from "../store/editor-ui-store";
 
 export type WallSegment = { wall: Wall; start: Vec; end: Vec };
@@ -97,3 +101,7 @@ export const hitWall = (plan: Plan, point: Vec, reach: number) => {
   }
   return best?.id ?? null;
 };
+
+export const hitRoom = (plan: Plan, point: Vec) =>
+  roomShapes(plan).find((shape) => containsPoint(shape.floor, point))?.room
+    .id ?? null;

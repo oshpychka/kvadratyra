@@ -1,11 +1,11 @@
-import { createBoxProject } from "@kvadratura/catalog";
+import { createStarterProject } from "@kvadratura/catalog";
 import { t } from "@kvadratura/i18n";
 import { useEffect } from "react";
 import { loadLastProject } from "../storage/project-db";
 import { useProjectStore } from "../store/project-store";
 
-const createStarterProject = () =>
-  createBoxProject({
+const createStarter = () =>
+  createStarterProject({
     projectName: t("project.defaultName"),
     variantName: t("project.defaultVariant"),
   });
@@ -18,7 +18,7 @@ export const useBootProject = () => {
     loadLastProject()
       .catch(() => null)
       .then((project) => {
-        if (active) load(project ?? createStarterProject());
+        if (active) load(project ?? createStarter());
       });
     return () => {
       active = false;

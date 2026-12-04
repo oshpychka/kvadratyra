@@ -8,7 +8,7 @@ import {
 } from "@kvadratura/model";
 import { cx, NumberField, PanelSection, buttonStyles } from "@kvadratura/ui";
 import { TriangleAlert, Trash2 } from "lucide-react";
-import { useDeleteWall } from "../hooks/useDeleteWall";
+import { useDeleteSelection } from "../hooks/useDeleteSelection";
 import { useProjectStore } from "../store/project-store";
 import { WallKindControl } from "./WallKindControl";
 
@@ -20,7 +20,7 @@ const lengthOf = (plan: Plan, wall: Wall) => {
 
 export function WallSection({ plan, wall }: { plan: Plan; wall: Wall }) {
   const run = useProjectStore((state) => state.run);
-  const { request } = useDeleteWall();
+  const { request } = useDeleteSelection();
   const unit = t("editor.unitCm");
   const length = Math.round(lengthOf(plan, wall));
 
@@ -83,7 +83,7 @@ export function WallSection({ plan, wall }: { plan: Plan; wall: Wall }) {
       )}
       <button
         type="button"
-        onClick={() => request(wall.id)}
+        onClick={() => request({ kind: "wall", id: wall.id })}
         className={cx(
           buttonStyles("ghost"),
           "h-8 justify-start gap-2 px-2 text-control text-error hover:bg-error-soft active:bg-error-soft",

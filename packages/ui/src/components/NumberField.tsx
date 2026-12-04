@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "../lib/cx";
+import { compactBox, compactInput, compactLabel } from "../lib/compact-field";
 
 type ValueProps =
   | { nullable?: false; value: number; onCommit: (value: number) => void }
@@ -108,18 +109,10 @@ export function NumberField(props: NumberFieldProps) {
 
   return (
     <div className={cx("flex min-w-0 flex-col gap-1", className)}>
-      <label htmlFor={id} className="text-xs font-medium text-ink-muted">
+      <label htmlFor={id} className={compactLabel}>
         {label}
       </label>
-      <div
-        className={cx(
-          "flex h-8 items-center rounded-sm border bg-surface transition-[background-color,border-color,box-shadow] duration-(--duration-fast)",
-          "focus-within:bg-canvas focus-within:shadow-[0_0_0_3px_var(--color-accent-soft)]",
-          invalid
-            ? "border-error"
-            : "border-transparent focus-within:border-accent hover:border-line hover:focus-within:border-accent",
-        )}
-      >
+      <div className={compactBox(invalid)}>
         <input
           id={id}
           inputMode="decimal"
@@ -133,7 +126,7 @@ export function NumberField(props: NumberFieldProps) {
           onFocus={(event) => event.currentTarget.select()}
           onBlur={commitDraft}
           onKeyDown={onKeyDown}
-          className="h-full min-w-0 flex-1 bg-transparent pl-2 text-control text-ink tabular-nums outline-none placeholder:text-ink-subtle focus-visible:outline-none"
+          className={cx(compactInput, "tabular-nums")}
         />
         {unit && (
           <span className="pr-2 pl-1 text-control text-ink-subtle">{unit}</span>

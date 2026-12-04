@@ -1,7 +1,15 @@
 import { t } from "@kvadratura/i18n";
 import { canRedo, canUndo } from "@kvadratura/model";
 import { IconButton, Island } from "@kvadratura/ui";
-import { Maximize, Minus, Plus, Redo2, Ruler, Undo2 } from "lucide-react";
+import {
+  Maximize,
+  Minus,
+  PanelTop,
+  Plus,
+  Redo2,
+  Ruler,
+  Undo2,
+} from "lucide-react";
 import { useEditorUi } from "../store/editor-ui-store";
 import { useProjectStore } from "../store/project-store";
 
@@ -23,6 +31,8 @@ export function ViewControls() {
   const requestFit = useEditorUi((state) => state.requestFit);
   const showDimensions = useEditorUi((state) => state.showDimensions);
   const toggleDimensions = useEditorUi((state) => state.toggleDimensions);
+  const showCeiling = useEditorUi((state) => state.showCeiling);
+  const toggleCeiling = useEditorUi((state) => state.toggleCeiling);
   const mod = isMac() ? "⌘" : "Ctrl+";
   const percent = Math.round((scale / ZOOM_100) * 100);
   const icon = "size-4";
@@ -88,11 +98,24 @@ export function ViewControls() {
           <IconButton
             size="sm"
             label={t("editor.dimensions")}
-            shortcut="D"
+            shortcut="M"
             tooltipSide="top"
             selected={showDimensions}
             icon={<Ruler className={icon} />}
             onClick={toggleDimensions}
+          />
+        </>
+      )}
+      {view === "3d" && (
+        <>
+          <Divider />
+          <IconButton
+            size="sm"
+            label={t("editor.ceiling")}
+            tooltipSide="top"
+            selected={showCeiling}
+            icon={<PanelTop className={icon} />}
+            onClick={toggleCeiling}
           />
         </>
       )}

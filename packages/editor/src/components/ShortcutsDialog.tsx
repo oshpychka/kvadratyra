@@ -7,6 +7,8 @@ const mod = () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl")
 const rows = (): [string[], MessageKey][] => [
   [["V"], "shortcuts.select"],
   [["W"], "shortcuts.wall"],
+  [["D"], "shortcuts.door"],
+  [["O"], "shortcuts.window"],
   [["Shift"], "shortcuts.free"],
   [["Esc"], "shortcuts.escape"],
   [["Delete"], "shortcuts.delete"],
@@ -14,7 +16,7 @@ const rows = (): [string[], MessageKey][] => [
   [[mod(), "Shift", "Z"], "shortcuts.redo"],
   [["1"], "shortcuts.plan"],
   [["2"], "shortcuts.view3d"],
-  [["D"], "shortcuts.dimensions"],
+  [["M"], "shortcuts.dimensions"],
   [[t("keys.space")], "shortcuts.pan"],
   [[t("keys.wheel")], "shortcuts.zoom"],
   [["Shift", "1"], "shortcuts.fit"],

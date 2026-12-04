@@ -1,12 +1,12 @@
 import { t } from "@kvadratura/i18n";
 import { Button, Dialog } from "@kvadratura/ui";
-import { useDeleteWall } from "../hooks/useDeleteWall";
+import { useDeleteSelection } from "../hooks/useDeleteSelection";
 import { useEditorUi } from "../store/editor-ui-store";
 
 export function DeleteWallDialog() {
   const wallId = useEditorUi((state) => state.pendingDeleteId);
   const setPendingDelete = useEditorUi((state) => state.setPendingDelete);
-  const { remove } = useDeleteWall();
+  const { remove } = useDeleteSelection();
   const close = () => setPendingDelete(null);
 
   return (

@@ -6,7 +6,9 @@ import {
   diffProjects,
   execute,
   redo,
+  syncRooms,
   undo,
+  updateActivePlan,
   type Command,
   type History,
   type Project,
@@ -40,7 +42,11 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     findings: [],
     blocked: [],
     load: (project) =>
-      set({ history: createHistory(project), findings: [], blocked: [] }),
+      set({
+        history: createHistory(updateActivePlan(project, syncRooms)),
+        findings: [],
+        blocked: [],
+      }),
     run: (command) => {
       const { history } = get();
       if (!history) return false;

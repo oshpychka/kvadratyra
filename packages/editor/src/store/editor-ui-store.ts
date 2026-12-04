@@ -1,11 +1,16 @@
-import type { WallKind } from "@kvadratura/model";
+import type { Finish, WallKind } from "@kvadratura/model";
 import { create } from "zustand";
 
-export type Tool = "select" | "wall";
+export type RoomTab = "room" | "floor" | "walls" | "ceiling";
+
+export type Tool = "select" | "wall" | "door" | "window";
 
 export type ViewMode = "plan" | "3d";
 
-export type Selection = { kind: "wall"; id: string } | null;
+export type Selection = {
+  kind: "wall" | "room" | "opening";
+  id: string;
+} | null;
 
 export type Viewport = { x: number; y: number; scale: number };
 
@@ -20,6 +25,11 @@ type EditorUiState = {
   selection: Selection;
   showDimensions: boolean;
   newWallKind: WallKind;
+  doorTypeId: string;
+  windowTypeId: string;
+  finishClipboard: Finish | null;
+  roomTab: RoomTab;
+  showCeiling: boolean;
   viewport: Viewport;
   fitRequest: number;
   shortcutsOpen: boolean;
@@ -29,6 +39,10 @@ type EditorUiState = {
   select: (selection: Selection) => void;
   toggleDimensions: () => void;
   setNewWallKind: (kind: WallKind) => void;
+  setOpeningType: (kind: "door" | "window", typeId: string) => void;
+  copyFinish: (finish: Finish) => void;
+  setRoomTab: (tab: RoomTab) => void;
+  toggleCeiling: () => void;
   setViewport: (viewport: Viewport) => void;
   zoomBy: (factor: number) => void;
   requestFit: () => void;
@@ -45,6 +59,11 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   selection: null,
   showDimensions: true,
   newWallKind: "partition",
+  doorTypeId: "door.swing",
+  windowTypeId: "window.double",
+  finishClipboard: null,
+  roomTab: "room",
+  showCeiling: false,
   viewport: DEFAULT_VIEWPORT,
   fitRequest: 0,
   shortcutsOpen: false,
@@ -55,6 +74,11 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   toggleDimensions: () =>
     set((state) => ({ showDimensions: !state.showDimensions })),
   setNewWallKind: (newWallKind) => set({ newWallKind }),
+  copyFinish: (finishClipboard) => set({ finishClipboard }),
+  setRoomTab: (roomTab) => set({ roomTab }),
+  toggleCeiling: () => set((state) => ({ showCeiling: !state.showCeiling })),
+  setOpeningType: (kind, typeId) =>
+    set(kind === "door" ? { doorTypeId: typeId } : { windowTypeId: typeId }),
   setViewport: (viewport) =>
     set({ viewport: { ...viewport, scale: clampScale(viewport.scale) } }),
   zoomBy: (factor) =>

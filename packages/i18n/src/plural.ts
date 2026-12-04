@@ -14,3 +14,11 @@ export const pluralize = (count: number, forms: PluralForms) =>
 
 export const countOf = (count: number, forms: PluralForms) =>
   `${formatNumber(count)}${NBSP}${pluralize(count, forms)}`;
+
+export const roomsCount = (count: number) =>
+  countOf(count, {
+    one: "кімната",
+    few: "кімнати",
+    many: "кімнат",
+    other: "кімнати",
+  });

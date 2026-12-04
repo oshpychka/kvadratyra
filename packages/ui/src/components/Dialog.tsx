@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { cx } from "../lib/cx";
 import { IconButton } from "./IconButton";
 
 type DialogProps = {
@@ -11,6 +12,7 @@ type DialogProps = {
   onClose: () => void;
   children: ReactNode;
   actions?: ReactNode;
+  wide?: boolean;
 };
 
 export function Dialog({
@@ -20,6 +22,7 @@ export function Dialog({
   onClose,
   children,
   actions,
+  wide = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -37,7 +40,12 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg bg-canvas p-0 text-ink shadow-pop backdrop:bg-ink/40"
+      className={cx(
+        "m-auto rounded-lg bg-canvas p-0 text-ink shadow-pop backdrop:bg-ink/40",
+        wide
+          ? "w-[min(56rem,calc(100vw-2rem))]"
+          : "w-[min(32rem,calc(100vw-2rem))]",
+      )}
     >
       <div className="flex flex-col gap-4 p-6">
         <div className="flex items-start justify-between gap-4">

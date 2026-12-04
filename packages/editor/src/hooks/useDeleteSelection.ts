@@ -1,9 +1,9 @@
-import { activePlan, removeWall } from "@kvadratura/model";
+import { activePlan, removeOpening, removeWall } from "@kvadratura/model";
 import { useCallback } from "react";
-import { useEditorUi } from "../store/editor-ui-store";
+import { useEditorUi, type Selection } from "../store/editor-ui-store";
 import { useProjectStore } from "../store/project-store";
 
-export const useDeleteWall = () => {
+export const useDeleteSelection = () => {
   const run = useProjectStore((state) => state.run);
   const select = useEditorUi((state) => state.select);
   const setPendingDelete = useEditorUi((state) => state.setPendingDelete);
@@ -17,14 +17,19 @@ export const useDeleteWall = () => {
   );
 
   const request = useCallback(
-    (wallId: string) => {
+    (selection: NonNullable<Selection>) => {
+      if (selection.kind === "opening") {
+        if (run(removeOpening(selection.id))) select(null);
+        return;
+      }
+      if (selection.kind !== "wall") return;
       const project = useProjectStore.getState().history?.present;
-      const wall = project && activePlan(project).walls[wallId];
+      const wall = project && activePlan(project).walls[selection.id];
       if (!wall) return;
-      if (wall.loadBearing) setPendingDelete(wallId);
-      else remove(wallId);
+      if (wall.loadBearing) setPendingDelete(wall.id);
+      else remove(wall.id);
     },
-    [remove, setPendingDelete],
+    [remove, run, select, setPendingDelete],
   );
 
   return { request, remove };

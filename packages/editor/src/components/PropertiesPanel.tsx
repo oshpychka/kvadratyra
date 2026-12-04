@@ -1,16 +1,27 @@
 import { t } from "@kvadratura/i18n";
-import { activePlan, type Project } from "@kvadratura/model";
+import { activePlan, roomShapes, type Project } from "@kvadratura/model";
 import { Island } from "@kvadratura/ui";
 import { useEditorUi } from "../store/editor-ui-store";
 import { ApartmentSection } from "./ApartmentSection";
+import { NewOpeningSection } from "./NewOpeningSection";
 import { NewWallSection } from "./NewWallSection";
+import { OpeningSection } from "./OpeningSection";
+import { RoomSection } from "./RoomSection";
+import { WallFinishSection } from "./WallFinishSection";
 import { WallSection } from "./WallSection";
 
 export function PropertiesPanel({ project }: { project: Project }) {
   const tool = useEditorUi((state) => state.tool);
   const selection = useEditorUi((state) => state.selection);
   const plan = activePlan(project);
-  const wall = selection ? plan.walls[selection.id] : undefined;
+  const wall =
+    selection?.kind === "wall" ? plan.walls[selection.id] : undefined;
+  const opening =
+    selection?.kind === "opening" ? plan.openings[selection.id] : undefined;
+  const roomShape =
+    selection?.kind === "room"
+      ? roomShapes(plan).find((shape) => shape.room.id === selection.id)
+      : undefined;
 
   return (
     <Island
@@ -19,11 +30,32 @@ export function PropertiesPanel({ project }: { project: Project }) {
       className="max-h-full w-72 overflow-y-auto py-1"
     >
       {tool === "wall" && <NewWallSection />}
-      {tool === "select" && wall && (
-        <WallSection key={wall.id} plan={plan} wall={wall} />
+      {(tool === "door" || tool === "window") && (
+        <NewOpeningSection key={tool} kind={tool} />
       )}
-      {tool === "select" && !wall && (
-        <ApartmentSection settings={project.settings} />
+      {tool === "select" && opening && (
+        <OpeningSection key={opening.id} plan={plan} opening={opening} />
+      )}
+      {tool === "select" && wall && (
+        <>
+          <WallSection key={wall.id} plan={plan} wall={wall} />
+          <WallFinishSection
+            key={`${wall.id}-finish`}
+            plan={plan}
+            wall={wall}
+          />
+        </>
+      )}
+      {tool === "select" && roomShape && (
+        <RoomSection
+          key={roomShape.room.id}
+          plan={plan}
+          shape={roomShape}
+          settings={project.settings}
+        />
+      )}
+      {tool === "select" && !wall && !roomShape && !opening && (
+        <ApartmentSection settings={project.settings} plan={plan} />
       )}
     </Island>
   );

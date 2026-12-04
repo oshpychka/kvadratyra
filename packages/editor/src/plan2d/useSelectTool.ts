@@ -1,13 +1,20 @@
 import { add, distance, sub, type Vec } from "@kvadratura/geometry";
-import { activePlan, moveNodes, type Project } from "@kvadratura/model";
+import {
+  activePlan,
+  moveNodes,
+  updateOpening,
+  type Project,
+} from "@kvadratura/model";
 import { useCallback, useRef, useState } from "react";
 import { useEditorUi } from "../store/editor-ui-store";
 import { useProjectStore } from "../store/project-store";
-import { hitNode, hitWall } from "./plan-view";
+import { hitOpening, placeOnWall } from "./opening-placement";
+import { hitNode, hitRoom, hitWall } from "./plan-view";
 import { snapPoint, type SnapResult } from "./snap-point";
 
 type Drag =
   | { kind: "node"; nodeId: string; moved: boolean }
+  | { kind: "opening"; id: string; grab: Vec; moved: boolean }
   | {
       kind: "wall";
       grab: Vec;
@@ -36,6 +43,8 @@ export const useSelectTool = (project: Project) => {
   const drag = useRef<Drag | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const [hoveredRoom, setHoveredRoom] = useState<string | null>(null);
+  const [hoveredOpening, setHoveredOpening] = useState<string | null>(null);
   const [snap, setSnap] = useState<SnapResult | null>(null);
 
   const down = useCallback(
@@ -45,9 +54,21 @@ export const useSelectTool = (project: Project) => {
         drag.current = { kind: "node", nodeId, moved: false };
         return true;
       }
+      const openingId = hitOpening(plan, point, WALL_PX / scale);
+      if (openingId) {
+        select({ kind: "opening", id: openingId });
+        drag.current = {
+          kind: "opening",
+          id: openingId,
+          grab: point,
+          moved: false,
+        };
+        return true;
+      }
       const wallId = hitWall(plan, point, WALL_PX / scale);
       if (!wallId) {
-        select(null);
+        const roomId = hitRoom(plan, point);
+        select(roomId ? { kind: "room", id: roomId } : null);
         return false;
       }
       select({ kind: "wall", id: wallId });
@@ -71,7 +92,35 @@ export const useSelectTool = (project: Project) => {
       const current = drag.current;
       if (!current) {
         setHoveredNode(hitNode(plan, point, HANDLE_PX / scale));
-        setHovered(hitWall(plan, point, WALL_PX / scale));
+        const openingId = hitOpening(plan, point, WALL_PX / scale);
+        const wallId = openingId ? null : hitWall(plan, point, WALL_PX / scale);
+        setHoveredOpening(openingId);
+        setHovered(wallId);
+        setHoveredRoom(openingId || wallId ? null : hitRoom(plan, point));
+        return;
+      }
+      if (current.kind === "opening") {
+        const opening = plan.openings[current.id];
+        if (!opening) return;
+        if (
+          !current.moved &&
+          distance(current.grab, point) * scale < DRAG_START_PX
+        )
+          return;
+        if (!current.moved) begin();
+        current.moved = true;
+        const reach = (WALL_PX * 2) / scale;
+        const elsewhere = placeOnWall(plan, point, opening.width, reach);
+        const placement =
+          elsewhere ??
+          placeOnWall(plan, point, opening.width, reach, opening.wallId);
+        if (placement)
+          run(
+            updateOpening(current.id, {
+              wallId: placement.wallId,
+              offset: placement.offset,
+            }),
+          );
         return;
       }
       if (current.kind === "node") {
@@ -135,7 +184,10 @@ export const useSelectTool = (project: Project) => {
     snap,
     hovered,
     hoveredNode,
+    hoveredRoom,
+    hoveredOpening,
+    selectedOpeningId: selection?.kind === "opening" ? selection.id : null,
     selectedId: selection?.kind === "wall" ? selection.id : null,
-    isDragging: () => drag.current?.moved ?? false,
+    selectedRoomId: selection?.kind === "room" ? selection.id : null,
   };
 };

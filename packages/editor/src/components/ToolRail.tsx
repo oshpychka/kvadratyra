@@ -3,7 +3,7 @@ import { IconButton, Island } from "@kvadratura/ui";
 import { Keyboard, MousePointer2 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { useEditorUi, type Tool } from "../store/editor-ui-store";
-import { WallIcon } from "./WallIcon";
+import { DoorIcon, WallIcon, WindowIcon } from "./PlanIcons";
 
 const tools: {
   tool: Tool;
@@ -18,6 +18,13 @@ const tools: {
     Icon: MousePointer2,
   },
   { tool: "wall", label: t("editor.toolWall"), shortcut: "W", Icon: WallIcon },
+  { tool: "door", label: t("editor.toolDoor"), shortcut: "D", Icon: DoorIcon },
+  {
+    tool: "window",
+    label: t("editor.toolWindow"),
+    shortcut: "O",
+    Icon: WindowIcon,
+  },
 ];
 
 export function ToolRail() {
@@ -44,7 +51,7 @@ export function ToolRail() {
           icon={<Icon className="size-[18px]" strokeWidth={1.75} />}
           onClick={() => {
             setTool(tool);
-            if (tool === "wall") setView("plan");
+            if (tool !== "select") setView("plan");
           }}
         />
       ))}

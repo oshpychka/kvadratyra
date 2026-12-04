@@ -1,18 +1,38 @@
-import { cmToMm, mmToCm, t } from "@kvadratura/i18n";
+import { cmToMm, formatArea, mmToCm, t } from "@kvadratura/i18n";
 import {
+  roomShapes,
   setCeilingHeight,
   updateSettings,
+  type Plan,
   type Settings,
 } from "@kvadratura/model";
 import { NumberField, PanelSection } from "@kvadratura/ui";
 import { useProjectStore } from "../store/project-store";
 
-export function ApartmentSection({ settings }: { settings: Settings }) {
+type ApartmentSectionProps = { settings: Settings; plan: Plan };
+
+export function ApartmentSection({ settings, plan }: ApartmentSectionProps) {
   const run = useProjectStore((state) => state.run);
   const update = (patch: Partial<Settings>) => run(updateSettings(patch));
+  const shapes = roomShapes(plan);
+  const total = shapes.reduce((sum, shape) => sum + shape.area, 0);
 
   return (
     <PanelSection title={t("panel.apartment")}>
+      <dl className="grid grid-cols-2 gap-2">
+        <div className="flex flex-col gap-0.5 rounded-sm bg-surface px-2.5 py-2">
+          <dt className="text-xs text-ink-muted">{t("panel.totalArea")}</dt>
+          <dd className="text-base font-semibold tabular-nums">
+            {formatArea(total)}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-sm bg-surface px-2.5 py-2">
+          <dt className="text-xs text-ink-muted">{t("panel.roomsCount")}</dt>
+          <dd className="text-base font-semibold tabular-nums">
+            {shapes.length}
+          </dd>
+        </div>
+      </dl>
       <NumberField
         label={t("editor.ceilingHeight")}
         unit={t("editor.unitCm")}

@@ -5,13 +5,18 @@ import {
   type ViewMode,
 } from "../store/editor-ui-store";
 import { isTyping } from "./is-typing";
-import { useDeleteWall } from "./useDeleteWall";
+import { useDeleteSelection } from "./useDeleteSelection";
 
-const toolKeys: Record<string, Tool> = { v: "select", w: "wall" };
-const viewKeys: Record<string, ViewMode> = { "1": "plan", "2": "3d" };
+const toolKeys: Record<string, Tool> = {
+  KeyV: "select",
+  KeyW: "wall",
+  KeyD: "door",
+  KeyO: "window",
+};
+const viewKeys: Record<string, ViewMode> = { Digit1: "plan", Digit2: "3d" };
 
 export const useEditorShortcuts = () => {
-  const { request } = useDeleteWall();
+  const { request } = useDeleteSelection();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -19,19 +24,21 @@ export const useEditorShortcuts = () => {
       if (isTyping(event.target) || document.querySelector("dialog[open]"))
         return;
       const ui = useEditorUi.getState();
-      const key = event.key.toLowerCase();
-      const tool = toolKeys[key];
-      const view = viewKeys[event.key];
-      if (tool) {
+      const tool = toolKeys[event.code];
+      const view = viewKeys[event.code];
+      if (tool && !event.shiftKey) {
         ui.setTool(tool);
-        if (tool === "wall") ui.setView("plan");
+        if (tool !== "select") ui.setView("plan");
       } else if (view && !event.shiftKey) {
         ui.setView(view);
       } else if (event.code === "Digit1" && event.shiftKey) {
         ui.requestFit();
-      } else if (key === "d") {
+      } else if (event.code === "KeyM") {
         ui.toggleDimensions();
-      } else if (event.key === "?") {
+      } else if (
+        event.key === "?" ||
+        (event.code === "Slash" && event.shiftKey)
+      ) {
         ui.setShortcutsOpen(true);
       } else if (event.key === "=" || event.key === "+") {
         ui.zoomBy(1.25);
@@ -41,7 +48,7 @@ export const useEditorShortcuts = () => {
         (event.key === "Delete" || event.key === "Backspace") &&
         ui.selection
       ) {
-        request(ui.selection.id);
+        request(ui.selection);
       } else if (event.key === "Escape" && ui.tool === "select") {
         ui.select(null);
       } else {

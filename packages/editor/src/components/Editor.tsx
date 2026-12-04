@@ -10,7 +10,7 @@ import { useHistoryShortcuts } from "../hooks/useHistoryShortcuts";
 import { useRulesWorker } from "../hooks/useRulesWorker";
 import { PlanCanvas } from "../plan2d/PlanCanvas";
 import type { FrameStats } from "../scene/StatsProbe";
-import { StandScene } from "../scene/StandScene";
+import { ApartmentScene } from "../scene/ApartmentScene";
 import { useEditorUi } from "../store/editor-ui-store";
 import { selectProject, useProjectStore } from "../store/project-store";
 import { BlockedNotice } from "./BlockedNotice";
@@ -22,6 +22,7 @@ import { ProjectIsland } from "./ProjectIsland";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { ToolRail } from "./ToolRail";
+import { Tour } from "./Tour";
 import { ViewControls } from "./ViewControls";
 import { ViewSwitch } from "./ViewSwitch";
 
@@ -56,8 +57,9 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         {view === "plan" ? (
           <PlanCanvas project={project} />
         ) : (
-          <StandScene
+          <ApartmentScene
             plan={activePlan(project)}
+            settings={project.settings}
             label={t("editor.view3d")}
             stats={showDevTools ? { continuous, onSample: setStats } : null}
           />
@@ -81,6 +83,9 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         </div>
         <div className="absolute bottom-3 left-3">
           <ViewControls />
+        </div>
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
+          <Tour />
         </div>
         {view === "plan" && (
           <div className="absolute right-3 bottom-3">

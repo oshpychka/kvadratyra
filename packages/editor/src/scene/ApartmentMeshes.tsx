@@ -1,34 +1,10 @@
-import { findMaterial } from "@kvadratura/catalog";
-import type { Plan } from "@kvadratura/model";
+import { openingFrame, type Plan, type Settings } from "@kvadratura/model";
 import { useMemo } from "react";
-
-const MM = 0.001;
-
-const colorOf = (materialId: string) =>
-  findMaterial(materialId)?.baseColor ?? "#ffffff";
-const roughnessOf = (materialId: string) =>
-  findMaterial(materialId)?.roughness ?? 0.9;
-
-const wallBoxes = (plan: Plan) =>
-  Object.values(plan.walls).flatMap((wall) => {
-    const start = plan.nodes[wall.startNodeId];
-    const end = plan.nodes[wall.endNodeId];
-    if (!start || !end) return [];
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    return [
-      {
-        id: wall.id,
-        length: (Math.hypot(dx, dy) + wall.thickness) * MM,
-        height: wall.height * MM,
-        thickness: wall.thickness * MM,
-        x: ((start.x + end.x) / 2) * MM,
-        z: ((start.y + end.y) / 2) * MM,
-        angle: -Math.atan2(dy, dx),
-        materialId: wall.finishLeft?.materialId ?? "paint",
-      },
-    ];
-  });
+import { OpeningMesh } from "./OpeningMesh";
+import { RoomSurfaces } from "./RoomSurfaces";
+import { WallMesh } from "./WallMesh";
+import { wallPieces } from "./wall-pieces";
+import { MM } from "./units";
 
 export const planBounds = (plan: Plan) => {
   const nodes = Object.values(plan.nodes);
@@ -43,44 +19,45 @@ export const planBounds = (plan: Plan) => {
   };
 };
 
-export function PlanMeshes({ plan }: { plan: Plan }) {
-  const walls = useMemo(() => wallBoxes(plan), [plan]);
-  const bounds = useMemo(() => planBounds(plan), [plan]);
-  const floorMaterial = "laminate";
+type ApartmentMeshesProps = {
+  plan: Plan;
+  settings: Settings;
+  showCeiling: boolean;
+};
+
+export function ApartmentMeshes({
+  plan,
+  settings,
+  showCeiling,
+}: ApartmentMeshesProps) {
+  const walls = useMemo(() => wallPieces(plan), [plan]);
+  const frames = useMemo(
+    () =>
+      Object.values(plan.openings).flatMap((opening) => {
+        const frame = openingFrame(plan, opening);
+        return frame ? [frame] : [];
+      }),
+    [plan],
+  );
+
+  const doors = useMemo(
+    () => frames.filter((frame) => frame.opening.sillHeight === 0),
+    [frames],
+  );
 
   return (
     <group>
-      <mesh
-        rotation-x={-Math.PI / 2}
-        position={[
-          (bounds.minX + bounds.maxX) / 2,
-          0,
-          (bounds.minZ + bounds.maxZ) / 2,
-        ]}
-        receiveShadow
-      >
-        <planeGeometry
-          args={[bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ]}
-        />
-        <meshStandardMaterial
-          color={colorOf(floorMaterial)}
-          roughness={roughnessOf(floorMaterial)}
-        />
-      </mesh>
-      {walls.map((wall) => (
-        <mesh
-          key={wall.id}
-          position={[wall.x, wall.height / 2, wall.z]}
-          rotation-y={wall.angle}
-          castShadow
-          receiveShadow
-        >
-          <boxGeometry args={[wall.length, wall.height, wall.thickness]} />
-          <meshStandardMaterial
-            color={colorOf(wall.materialId)}
-            roughness={roughnessOf(wall.materialId)}
-          />
-        </mesh>
+      <RoomSurfaces
+        plan={plan}
+        settings={settings}
+        doors={doors}
+        showCeiling={showCeiling}
+      />
+      {walls.map(({ wall, pieces }) => (
+        <WallMesh key={wall.id} wall={wall} pieces={pieces} />
+      ))}
+      {frames.map((frame) => (
+        <OpeningMesh key={frame.opening.id} frame={frame} />
       ))}
     </group>
   );
