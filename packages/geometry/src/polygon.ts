@@ -116,3 +116,48 @@ export const polygonsOverlap = (a: readonly Vec[], b: readonly Vec[]) => {
   });
   return containsPoint(a, centroid(b)) || containsPoint(b, centroid(a));
 };
+
+export const polygonDistance = (a: readonly Vec[], b: readonly Vec[]) => {
+  if (polygonsOverlap(a, b)) return 0;
+  const edgesOf = (points: readonly Vec[]) =>
+    points.map((point, index) => [point, points[(index + 1) % points.length]!]);
+  let best = Infinity;
+  for (const [start, end] of edgesOf(b))
+    for (const point of a)
+      best = Math.min(best, projectOnSegment(point, start!, end!).distance);
+  for (const [start, end] of edgesOf(a))
+    for (const point of b)
+      best = Math.min(best, projectOnSegment(point, start!, end!).distance);
+  return best;
+};
+
+const projectOnto = (polygon: readonly Vec[], axis: Vec) => {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const point of polygon) {
+    const value = point.x * axis.x + point.y * axis.y;
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  return { min, max };
+};
+
+const edgeNormals = (polygon: readonly Vec[]) =>
+  polygon.map((point, index) => {
+    const next = polygon[(index + 1) % polygon.length]!;
+    return normalize({ x: point.y - next.y, y: next.x - point.x });
+  });
+
+export const convexOverlap = (
+  a: readonly Vec[],
+  b: readonly Vec[],
+  tolerance = 0,
+) =>
+  [...edgeNormals(a), ...edgeNormals(b)].every((axis) => {
+    const first = projectOnto(a, axis);
+    const second = projectOnto(b, axis);
+    return (
+      Math.min(first.max, second.max) - Math.max(first.min, second.min) >
+      tolerance
+    );
+  });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { collinearOverlap, projectOnSegment, segmentCrossing } from "./segment";
+import { convexOverlap, polygonDistance } from "./polygon";
 import { pointAlong, snapAngle } from "./snap";
 
 describe("segments", () => {
@@ -87,5 +88,56 @@ describe("snapping", () => {
     const point = pointAlong({ x: 0, y: 0 }, { x: 0, y: 10 }, 3200);
     expect(point.x).toBeCloseTo(0);
     expect(point.y).toBeCloseTo(3200);
+  });
+});
+
+describe("polygonDistance", () => {
+  const square = (x: number, y: number, size = 100) => [
+    { x, y },
+    { x: x + size, y },
+    { x: x + size, y: y + size },
+    { x, y: y + size },
+  ];
+
+  it("measures the gap between separate shapes", () => {
+    expect(polygonDistance(square(0, 0), square(150, 0))).toBe(50);
+  });
+
+  it("is zero when shapes overlap", () => {
+    expect(polygonDistance(square(0, 0), square(50, 50))).toBe(0);
+  });
+
+  it("is zero when shapes touch", () => {
+    expect(polygonDistance(square(0, 0), square(100, 0))).toBe(0);
+  });
+});
+
+describe("convexOverlap", () => {
+  const box = (x: number, y: number, w: number, h: number) => [
+    { x, y },
+    { x: x + w, y },
+    { x: x + w, y: y + h },
+    { x, y: y + h },
+  ];
+
+  it("sees overlap of rectangles with shared edges", () => {
+    expect(convexOverlap(box(0, 0, 600, 600), box(300, 0, 600, 600))).toBe(
+      true,
+    );
+  });
+
+  it("treats touching as no overlap", () => {
+    expect(convexOverlap(box(0, 0, 600, 600), box(600, 0, 600, 600))).toBe(
+      false,
+    );
+  });
+
+  it("ignores overlap within the tolerance", () => {
+    expect(convexOverlap(box(0, 0, 600, 600), box(599, 0, 600, 600), 1)).toBe(
+      false,
+    );
+    expect(convexOverlap(box(0, 0, 600, 600), box(598, 0, 600, 600), 1)).toBe(
+      true,
+    );
   });
 });
