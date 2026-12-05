@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { togglePointerLock } from "../walk/pointer-lock";
 import {
   useEditorUi,
   type Tool,
@@ -46,6 +47,7 @@ export const useEditorShortcuts = () => {
       if (ui.view === "walk" || ui.view === "fly") {
         if (view && !event.shiftKey) ui.setView(view);
         else if (event.key === "Escape") ui.setView("3d");
+        else if (event.code === "Tab") togglePointerLock();
         else return;
         event.preventDefault();
         return;

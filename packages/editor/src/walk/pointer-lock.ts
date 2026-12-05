@@ -8,3 +8,8 @@ export const registerPointerLock = (request: () => void) => {
 };
 
 export const requestPointerLock = () => lock?.();
+
+export const togglePointerLock = () => {
+  if (document.pointerLockElement) document.exitPointerLock();
+  else lock?.();
+};

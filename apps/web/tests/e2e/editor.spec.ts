@@ -120,7 +120,8 @@ test("enters the walk and leaves it with Escape", async ({ page }) => {
   await page.keyboard.press("4");
   const pause = page.getByRole("heading", { name: "Прогулянка" });
   await expect(pause).toBeVisible();
-  await expect(page.getByRole("button", { name: "Почати" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Почати Tab" })).toBeVisible();
+  await expect(page.getByText("Звільнити або повернути мишку")).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(pause).toHaveCount(0);

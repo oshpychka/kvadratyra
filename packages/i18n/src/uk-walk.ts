@@ -8,6 +8,8 @@ export const ukWalk = {
   "walk.exit": "Вийти",
   "walk.keys": "Керування",
   "walk.look": "Роззирнутися",
+  "walk.mouse": "Звільнити або повернути мишку",
+  "walk.mouseShort": "Мишка",
   "walk.move": "Іти",
   "walk.run": "Швидше",
   "walk.jump": "Стрибнути",

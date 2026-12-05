@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isTyping } from "../hooks/is-typing";
 
 const HANDLED = new Set([
   "KeyW",
@@ -29,6 +30,7 @@ export const useWalkKeys = (onPress: (code: string) => void) => {
     const keys = pressed.current;
     const down = (event: KeyboardEvent) => {
       if (!HANDLED.has(event.code) || event.metaKey || event.ctrlKey) return;
+      if (isTyping(event.target)) return;
       event.preventDefault();
       if (!keys.has(event.code) && !event.repeat) latest.current(event.code);
       keys.add(event.code);

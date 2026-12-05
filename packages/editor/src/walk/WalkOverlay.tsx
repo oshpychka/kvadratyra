@@ -9,6 +9,7 @@ const keyRows: Record<Mode, [string[], MessageKey][]> = {
   walk: [
     [["W", "A", "S", "D"], "walk.move"],
     [[t("keys.mouse")], "walk.look"],
+    [["Tab"], "walk.mouse"],
     [["Shift"], "walk.run"],
     [[t("keys.spaceBar")], "walk.jump"],
     [["C"], "walk.crouch"],
@@ -18,6 +19,7 @@ const keyRows: Record<Mode, [string[], MessageKey][]> = {
   fly: [
     [["W", "A", "S", "D"], "fly.move"],
     [[t("keys.mouse")], "walk.look"],
+    [["Tab"], "walk.mouse"],
     [["Q", "E"], "fly.lift"],
     [[t("keys.wheelOnly")], "fly.speed"],
     [["Shift"], "walk.run"],
@@ -31,9 +33,15 @@ function Crosshair() {
         aria-hidden="true"
         className="absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full bg-canvas shadow-[0_0_0_1.5px_rgb(0_0_0/0.35)]"
       />
-      <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink/70 py-1.5 pr-3 pl-1.5 text-xs text-canvas">
-        <Kbd keys="Esc" inverted />
-        {t("walk.pause")}
+      <div className="absolute bottom-17 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink/70 py-1.5 pr-3 pl-1.5 text-xs whitespace-nowrap text-canvas">
+        <span className="flex items-center gap-2">
+          <Kbd keys="Tab" inverted />
+          {t("walk.mouseShort")}
+        </span>
+        <span className="flex items-center gap-2">
+          <Kbd keys="Esc" inverted />
+          {t("walk.pause")}
+        </span>
       </div>
     </>
   );
@@ -67,7 +75,10 @@ export function WalkOverlay({ mode }: { mode: Mode }) {
           ))}
         </dl>
         <div className="flex flex-col gap-2">
-          <Button onClick={requestPointerLock}>{t("walk.start")}</Button>
+          <Button onClick={requestPointerLock}>
+            {t("walk.start")}
+            <Kbd keys="Tab" inverted />
+          </Button>
           <Button variant="ghost" onClick={() => setView("3d")}>
             {t("walk.exit")}
             <Kbd keys="Esc" />
