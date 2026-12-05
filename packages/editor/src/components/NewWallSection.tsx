@@ -18,6 +18,7 @@ export function NewWallSection() {
   return (
     <PanelSection title={t("panel.newWall")}>
       <WallKindControl value={kind} onChange={setKind} />
+      <p className="text-xs text-ink-muted">{t(`wallKindHint.${kind}`)}</p>
       <p className="flex justify-between text-xs text-ink-muted">
         <span>{t("panel.wallThickness")}</span>
         <span className="text-ink tabular-nums">
@@ -28,7 +29,6 @@ export function NewWallSection() {
         {help.map((key) => (
           <li key={key}>{t(key)}</li>
         ))}
-        <li>{t("panel.inheritNote")}</li>
       </ul>
     </PanelSection>
   );

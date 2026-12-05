@@ -1,4 +1,3 @@
-import { wallTypes } from "@kvadratura/catalog";
 import { cmToMm } from "@kvadratura/i18n";
 import { pointAlong, roundVec, type Vec } from "@kvadratura/geometry";
 import {
@@ -8,13 +7,13 @@ import {
   type Plan,
   type Project,
   type WallEnd,
-  type WallKind,
   type WallProps,
 } from "@kvadratura/model";
 import { useCallback, useEffect, useState } from "react";
 import { useEditorUi } from "../store/editor-ui-store";
 import { useProjectStore } from "../store/project-store";
 import { isTyping } from "../hooks/is-typing";
+import { newWallProps } from "./new-entities";
 import { snapPoint, type SnapResult } from "./snap-point";
 
 type Origin = { point: Vec; nodeId: string | null };
@@ -27,33 +26,6 @@ export type WallDraft = {
 };
 
 const SNAP_PX = 10;
-
-const propsFor = (
-  plan: Plan,
-  project: Project,
-  origin: Origin | null,
-  kind: WallKind,
-): WallProps => {
-  const attached =
-    origin?.nodeId &&
-    Object.values(plan.walls).find(
-      (wall) =>
-        wall.startNodeId === origin.nodeId || wall.endNodeId === origin.nodeId,
-    );
-  if (attached) {
-    const { kind, loadBearing, structureMaterial, thickness, height } =
-      attached;
-    return { kind, loadBearing, structureMaterial, thickness, height };
-  }
-  const type = wallTypes[kind];
-  return {
-    kind: type.kind,
-    loadBearing: type.loadBearing,
-    structureMaterial: type.structureMaterial,
-    thickness: type.thickness,
-    height: project.settings.ceilingHeight,
-  };
-};
 
 const nodeAt = (plan: Plan, point: Vec) =>
   Object.values(plan.nodes).find(
@@ -98,7 +70,7 @@ export const useWallTool = (project: Project, active: boolean) => {
           levelId,
           from,
           to,
-          propsFor(plan, project, origin, newWallKind),
+          newWallProps(newWallKind, project.settings),
         ),
       );
       if (!placed) return;
@@ -186,7 +158,7 @@ export const useWallTool = (project: Project, active: boolean) => {
     origin,
     snap,
     typed,
-    props: propsFor(plan, project, origin, newWallKind),
+    props: newWallProps(newWallKind, project.settings),
   };
 
   return { draft, move, click, finish };

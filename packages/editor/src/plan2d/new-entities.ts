@@ -1,4 +1,8 @@
-import { findFurnitureType, findLightType } from "@kvadratura/catalog";
+import {
+  findFurnitureType,
+  findLightType,
+  wallTypes,
+} from "@kvadratura/catalog";
 import type { Vec } from "@kvadratura/geometry";
 import {
   firstLevelId,
@@ -7,6 +11,8 @@ import {
   type LightDraft,
   type Plan,
   type Settings,
+  type WallKind,
+  type WallProps,
 } from "@kvadratura/model";
 import { hitItem, placeItem } from "./item-placement";
 import { nearestFace, wallFaces } from "./wall-faces";
@@ -115,5 +121,16 @@ export const draftLight = (
     color: strip ? "#ffd7a8" : null,
     on: true,
     groupId: null,
+  };
+};
+
+export const newWallProps = (kind: WallKind, settings: Settings): WallProps => {
+  const type = wallTypes[kind];
+  return {
+    kind: type.kind,
+    loadBearing: type.loadBearing,
+    structureMaterial: type.structureMaterial,
+    thickness: type.thickness,
+    height: settings.ceilingHeight,
   };
 };

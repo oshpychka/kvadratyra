@@ -97,7 +97,10 @@ export const uk = {
   "panel.drawHelp3":
     "Наберіть число і натисніть Enter, щоб задати довжину в сантиметрах.",
   "panel.drawHelp4": "Shift вимикає прив’язку.",
-  "panel.inheritNote": "Від наявного кута стіна бере тип і товщину сусідньої.",
+  "wallKindHint.partition": "Легка стіна між кімнатами, її можна зносити.",
+  "wallKindHint.loadBearing":
+    "Тримає перекриття. Зносити без проєкту не можна.",
+  "wallKindHint.exterior": "Стіна будинку з вулицею з одного боку.",
 
   "tour.label": "Знайомство з редактором",
   "tour.step": "{value} з 4",
@@ -296,7 +299,7 @@ export const uk = {
   "panel.placeHelp":
     "Наведіть на стіну і клацніть. Двері відчинятимуться в той бік стіни, де курсор.",
 
-  "wallKind.partition": "Перегородка",
+  "wallKind.partition": "Внутрішня",
   "wallKind.loadBearing": "Несуча",
   "wallKind.exterior": "Зовнішня",
 
@@ -387,7 +390,7 @@ export const uk = {
   "ds.wallLengthHint": "Наприклад, 320",
   "ds.wallLengthError": "Введіть число більше 5",
   "ds.wallType": "Тип стіни",
-  "ds.wallTypePartition": "Перегородка",
+  "ds.wallTypePartition": "Внутрішня",
   "ds.wallTypeLoadBearing": "Несуча",
   "ds.wallTypeExterior": "Зовнішня",
   "ds.loadBearingCheckbox":
