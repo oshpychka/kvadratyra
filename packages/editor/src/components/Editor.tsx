@@ -108,7 +108,7 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         <div className="absolute bottom-3 left-3">
           <ViewControls />
         </div>
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
+        <div className="absolute bottom-17 left-1/2 -translate-x-1/2">
           <Tour />
         </div>
         {view === "plan" && (

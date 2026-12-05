@@ -1,5 +1,10 @@
 import type { Finish, WallKind } from "@kvadratura/model";
 import { create } from "zustand";
+import {
+  lowerLevel,
+  type QualityChoice,
+  type QualityLevel,
+} from "../scene/quality";
 
 export type RoomTab = "room" | "floor" | "walls" | "ceiling";
 
@@ -13,6 +18,20 @@ export type Selection = {
 } | null;
 
 export type Placing = { kind: "item" | "light"; catalogId: string } | null;
+
+const QUALITY_KEY = "kvadratura.quality";
+const qualityChoices: readonly QualityChoice[] = [
+  "auto",
+  "high",
+  "medium",
+  "low",
+];
+
+const storedQuality = (): QualityChoice => {
+  if (typeof window === "undefined") return "auto";
+  const stored = window.localStorage.getItem(QUALITY_KEY);
+  return qualityChoices.find((choice) => choice === stored) ?? "auto";
+};
 
 export type SceneAnchor = { x: number; y: number } | null;
 
@@ -52,6 +71,8 @@ type EditorUiState = {
   catalogDrag: CatalogDrag;
   sceneAnchor: SceneAnchor;
   pointerLocked: boolean;
+  quality: QualityChoice;
+  autoLevel: QualityLevel;
   setTool: (tool: Tool) => void;
   setView: (view: ViewMode) => void;
   select: (selection: Selection) => void;
@@ -73,6 +94,8 @@ type EditorUiState = {
   setCatalogDrag: (drag: CatalogDrag) => void;
   setSceneAnchor: (anchor: SceneAnchor) => void;
   setPointerLocked: (locked: boolean) => void;
+  setQuality: (quality: QualityChoice) => void;
+  lowerAutoLevel: () => void;
 };
 
 const clampScale = (scale: number) =>
@@ -100,9 +123,12 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   catalogDrag: null,
   sceneAnchor: null,
   pointerLocked: false,
+  quality: storedQuality(),
+  autoLevel: "high",
   setTool: (tool) => set({ tool, selection: null, placing: null }),
   setView: (view) => set({ view }),
   select: (selection) => set({ selection }),
+
   toggleDimensions: () =>
     set((state) => ({ showDimensions: !state.showDimensions })),
   setNewWallKind: (newWallKind) => set({ newWallKind }),
@@ -142,4 +168,10 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   setCatalogDrag: (catalogDrag) => set({ catalogDrag }),
   setSceneAnchor: (sceneAnchor) => set({ sceneAnchor }),
   setPointerLocked: (pointerLocked) => set({ pointerLocked }),
+  setQuality: (quality) => {
+    window.localStorage.setItem(QUALITY_KEY, quality);
+    set({ quality, autoLevel: "high" });
+  },
+  lowerAutoLevel: () =>
+    set((state) => ({ autoLevel: lowerLevel(state.autoLevel) })),
 }));

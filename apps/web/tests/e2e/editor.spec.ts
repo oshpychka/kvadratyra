@@ -128,3 +128,14 @@ test("enters the walk and leaves it with Escape", async ({ page }) => {
     page.getByRole("radio", { name: "3D", checked: true }),
   ).toBeVisible();
 });
+
+test("saves a snapshot of the 3d view as png", async ({ page }) => {
+  await openEditor(page);
+  await page.keyboard.press("2");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Зберегти знімок/ }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Знімок збережено" }),
+  ).toBeVisible();
+});

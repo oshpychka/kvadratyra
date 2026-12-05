@@ -24,4 +24,13 @@ export const ukWalk = {
   "keys.spaceBar": "Пробіл",
   "shortcuts.fly": "Політ",
   "shortcuts.walk": "Прогулянка",
+  "snapshot.take": "Зберегти знімок, PNG до 4K",
+  "snapshot.saved": "Знімок збережено",
+  "snapshot.failed": "Не вдалося зберегти знімок. Спробуйте ще раз",
+  "quality.label": "Якість графіки",
+  "quality.auto": "Авто",
+  "quality.high": "Висока",
+  "quality.medium": "Середня",
+  "quality.low": "Низька",
+  "quality.autoNow": "Авто, зараз {level}",
 } as const;

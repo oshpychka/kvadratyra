@@ -73,7 +73,7 @@ type SelectionMarkerProps = { item?: Item; light?: Light };
 
 export function SelectionMarker({ item, light }: SelectionMarkerProps) {
   return (
-    <group userData={{ noPick: true }}>
+    <group userData={{ noPick: true, helper: true }}>
       {item && <Frame item={item} />}
       {light && <Ring light={light} />}
     </group>

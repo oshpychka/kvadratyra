@@ -9,6 +9,8 @@ import { ApartmentMeshes, planBounds } from "./ApartmentMeshes";
 import { WalkControls } from "../walk/WalkControls";
 import { NightCity } from "./NightCity";
 import { OrbitView } from "./OrbitView";
+import { qualityPresets } from "./quality";
+import { QualityWatch } from "./QualityWatch";
 import { SceneRenderer } from "./SceneRenderer";
 import { ScenePicking } from "./ScenePicking";
 import { SceneSelection } from "./SceneSelection";
@@ -57,6 +59,12 @@ export function ApartmentScene({ project, label, stats }: ApartmentSceneProps) {
   );
 
   const view = useEditorUi((state) => state.view);
+  const preset = useEditorUi(
+    (state) =>
+      qualityPresets[
+        state.quality === "auto" ? state.autoLevel : state.quality
+      ],
+  );
   const firstPerson = view === "walk" || view === "fly" ? view : null;
   const showCeiling =
     useEditorUi((state) => state.showCeiling) || firstPerson !== null;
@@ -94,7 +102,7 @@ export function ApartmentScene({ project, label, stats }: ApartmentSceneProps) {
       role="img"
       frameloop="demand"
       shadows
-      dpr={[1, 1.5]}
+      dpr={[1, preset.dpr]}
       gl={{ alpha: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = NeutralToneMapping;
@@ -127,11 +135,12 @@ export function ApartmentScene({ project, label, stats }: ApartmentSceneProps) {
         />
       </Environment>
       <directionalLight
+        key={preset.shadowMap}
         castShadow={sky.sun > 0}
         intensity={sky.sun}
         color={sunColor}
         position={sun}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[preset.shadowMap, preset.shadowMap]}
         shadow-camera-left={-shadowReach}
         shadow-camera-right={shadowReach}
         shadow-camera-top={shadowReach}
@@ -147,7 +156,8 @@ export function ApartmentScene({ project, label, stats }: ApartmentSceneProps) {
         settings={settings}
         showCeiling={showCeiling}
       />
-      <SceneRenderer revision={revision} />
+      <SceneRenderer revision={revision} occlusion={preset.occlusion} />
+      <QualityWatch />
       {firstPerson ? (
         <WalkControls project={project} mode={firstPerson} />
       ) : (

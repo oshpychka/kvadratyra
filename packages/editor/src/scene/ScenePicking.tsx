@@ -102,7 +102,7 @@ export function ScenePicking({ project }: { project: Project }) {
   return (
     <>
       {ghost && (
-        <group userData={{ noPick: true }}>
+        <group userData={{ noPick: true, helper: true }}>
           {ghost.kind === "item" ? (
             <>
               <ItemMesh item={{ ...ghost.draft, id: GHOST_ID } as Item} />

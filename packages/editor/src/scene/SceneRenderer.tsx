@@ -2,12 +2,14 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { onTextureLoad } from "./finish-textures";
 import { occlusionComposer } from "./occlusion-composer";
+import { captureFrame, registerSnapshot } from "./snapshot";
 
 type SceneRendererProps = {
   revision: unknown;
+  occlusion: boolean;
 };
 
-export function SceneRenderer({ revision }: SceneRendererProps) {
+export function SceneRenderer({ revision, occlusion }: SceneRendererProps) {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -16,8 +18,8 @@ export function SceneRenderer({ revision }: SceneRendererProps) {
   const invalidate = useThree((state) => state.invalidate);
 
   const composer = useMemo(
-    () => occlusionComposer(gl, scene, camera),
-    [gl, scene, camera],
+    () => occlusionComposer(gl, scene, camera, occlusion),
+    [gl, scene, camera, occlusion],
   );
 
   useEffect(() => {
@@ -33,6 +35,11 @@ export function SceneRenderer({ revision }: SceneRendererProps) {
   useEffect(() => onTextureLoad(invalidate), [invalidate]);
 
   useEffect(() => () => composer.dispose(), [composer]);
+
+  useEffect(
+    () => registerSnapshot(() => captureFrame(gl, composer, scene)),
+    [gl, composer, scene],
+  );
 
   useFrame(() => composer.render(), 1);
 

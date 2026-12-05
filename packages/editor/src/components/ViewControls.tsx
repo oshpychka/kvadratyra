@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useEditorUi } from "../store/editor-ui-store";
 import { useProjectStore } from "../store/project-store";
+import { QualityMenu } from "./QualityMenu";
+import { SnapshotButton } from "./SnapshotButton";
 
 const ZOOM_100 = 0.1;
 
@@ -147,6 +149,9 @@ export function ViewControls() {
               {formatHour(timeOfDay)}
             </output>
           </div>
+          <Divider />
+          <QualityMenu />
+          <SnapshotButton />
         </>
       )}
     </Island>

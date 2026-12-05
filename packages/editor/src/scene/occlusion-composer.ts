@@ -8,17 +8,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 const MSAA_SAMPLES = 4;
 const OCCLUSION_SCALE = 0.5;
 
-export const occlusionComposer = (
-  gl: WebGLRenderer,
-  scene: Scene,
-  camera: Camera,
-) => {
-  const target = new WebGLRenderTarget(1, 1, {
-    type: HalfFloatType,
-    samples: MSAA_SAMPLES,
-  });
-  const composer = new EffectComposer(gl, target);
-  composer.addPass(new RenderPass(scene, camera));
+const occlusionPass = (scene: Scene, camera: Camera) => {
   const occlusion = new GTAOPass(scene, camera, 1, 1);
   occlusion.updateGtaoMaterial({
     radius: 0.3,
@@ -36,7 +26,22 @@ export const occlusionComposer = (
       Math.max(1, Math.ceil(width * OCCLUSION_SCALE)),
       Math.max(1, Math.ceil(height * OCCLUSION_SCALE)),
     );
-  composer.addPass(occlusion);
+  return occlusion;
+};
+
+export const occlusionComposer = (
+  gl: WebGLRenderer,
+  scene: Scene,
+  camera: Camera,
+  withOcclusion: boolean,
+) => {
+  const target = new WebGLRenderTarget(1, 1, {
+    type: HalfFloatType,
+    samples: MSAA_SAMPLES,
+  });
+  const composer = new EffectComposer(gl, target);
+  composer.addPass(new RenderPass(scene, camera));
+  if (withOcclusion) composer.addPass(occlusionPass(scene, camera));
   composer.addPass(new OutputPass());
   return composer;
 };
