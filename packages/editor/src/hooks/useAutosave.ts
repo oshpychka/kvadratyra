@@ -1,6 +1,7 @@
 import type { Project } from "@kvadratura/model";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveProject } from "../storage/project-db";
+import { useProjectStore } from "../store/project-store";
 
 export const AUTOSAVE_INTERVAL_MS = 10_000;
 
@@ -36,6 +37,7 @@ export const useAutosave = (project: Project | null) => {
 
   const save = useCallback(async () => {
     const current = latest.current;
+    if (useProjectStore.getState().tab === "elsewhere") return;
     if (!current || current === saved.current) return;
     setStatus({ kind: "saving" });
     const at = new Date();
@@ -62,5 +64,5 @@ export const useAutosave = (project: Project | null) => {
     };
   }, [save]);
 
-  return { status, online };
+  return { status, online, save };
 };

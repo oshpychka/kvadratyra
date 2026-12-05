@@ -6,6 +6,7 @@ import { useAutosave } from "../hooks/useAutosave";
 import { useBootProject } from "../hooks/useBootProject";
 import { useEditorShortcuts } from "../hooks/useEditorShortcuts";
 import { useHistoryShortcuts } from "../hooks/useHistoryShortcuts";
+import { useTabGuard } from "../hooks/useTabGuard";
 import { useRulesWorker } from "../hooks/useRulesWorker";
 import { PlanCanvas } from "../plan2d/PlanCanvas";
 import { CatalogDragPreview } from "./catalog/CatalogDragPreview";
@@ -25,6 +26,7 @@ import { DevStatsPanel } from "./DevStatsPanel";
 import { ProjectIsland } from "./ProjectIsland";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { ShortcutsDialog } from "./ShortcutsDialog";
+import { TabNotice } from "./TabNotice";
 import { ToolRail } from "./ToolRail";
 import { Tour } from "./Tour";
 import { ViewControls } from "./ViewControls";
@@ -38,7 +40,8 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
   const editing = view === "plan" || view === "3d";
   const [stats, setStats] = useState<FrameStats | null>(null);
   const [continuous, setContinuous] = useState(false);
-  const { status, online } = useAutosave(project);
+  const { status, online, save } = useAutosave(project);
+  const tabs = useTabGuard(project?.id ?? null, save);
 
   useBootProject();
   useRulesWorker(project);
@@ -138,6 +141,7 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         </Island>
       </div>
 
+      <TabNotice state={tabs.state} onTakeOver={tabs.takeOver} />
       <DeleteWallDialog />
       <ShortcutsDialog />
       <CatalogDragPreview />

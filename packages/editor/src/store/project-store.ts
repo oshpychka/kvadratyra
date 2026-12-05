@@ -16,11 +16,15 @@ import {
 import { findBlockingErrors, rules, type Finding } from "@kvadratura/rules";
 import { create } from "zustand";
 
+export type TabState = "checking" | "active" | "elsewhere";
+
 type ProjectState = {
   history: History | null;
   findings: Finding[];
   blocked: Finding[];
+  tab: TabState;
   load: (project: Project) => void;
+  setTab: (tab: TabState) => void;
   run: (command: Command) => boolean;
   undo: () => void;
   redo: () => void;
@@ -33,14 +37,16 @@ type ProjectState = {
 
 export const useProjectStore = create<ProjectState>((set, get) => {
   const updateHistory = (update: (history: History) => History) => {
-    const { history } = get();
-    if (history) set({ history: update(history) });
+    const { history, tab } = get();
+    if (history && tab !== "elsewhere") set({ history: update(history) });
   };
 
   return {
     history: null,
     findings: [],
     blocked: [],
+    tab: "active",
+    setTab: (tab) => set({ tab }),
     load: (project) =>
       set({
         history: createHistory(updateActivePlan(project, syncRooms)),
@@ -48,8 +54,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         blocked: [],
       }),
     run: (command) => {
-      const { history } = get();
-      if (!history) return false;
+      const { history, tab } = get();
+      if (!history || tab === "elsewhere") return false;
       const next = execute(history, command);
       if (next === history) return true;
       const errors = findBlockingErrors(

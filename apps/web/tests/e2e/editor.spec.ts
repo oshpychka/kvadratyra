@@ -151,3 +151,29 @@ test("opens the checks panel with the disclaimer", async ({ page }) => {
   await expect(panel).toHaveCount(0);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
+
+test("hands the project over between two tabs", async ({ page, context }) => {
+  await openEditor(page);
+  await setCeiling(page, "260");
+  await expect(page.getByTestId("save-indicator")).toHaveAttribute(
+    "data-state",
+    "saved",
+    { timeout: 15_000 },
+  );
+
+  const second = await context.newPage();
+  await openEditor(second);
+  const notice = second.getByRole("dialog", {
+    name: "Проєкт відкрито в іншій вкладці",
+  });
+  await expect(notice).toBeVisible();
+  await notice.getByRole("button", { name: "Працювати тут" }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(ceilingField(second)).toHaveValue("260");
+
+  await expect(
+    page.getByRole("dialog", { name: "Проєкт відкрито в іншій вкладці" }),
+  ).toBeVisible();
+  await setCeiling(second, "255");
+  await expect(ceilingField(second)).toHaveValue("255");
+});

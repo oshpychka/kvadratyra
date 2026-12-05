@@ -35,3 +35,10 @@ export const loadLastProject = async (): Promise<Project | null> => {
   db.close();
   return stored ? migrateProject(stored) : null;
 };
+
+export const loadProject = async (id: string): Promise<Project | null> => {
+  const db = await openEditorDb();
+  const stored = await db.get("projects", id);
+  db.close();
+  return stored ? migrateProject(stored) : null;
+};
