@@ -41,6 +41,10 @@ export const ruleParams = {
     params: {},
     source: { kind: "brief", reference: "US-027" },
   },
+  "door.blocked-by-item": {
+    params: { tolerance: 1 },
+    source: { kind: "brief", reference: "US-027" },
+  },
   "finish.wrong-surface": {
     params: {},
     source: { kind: "brief", reference: "US-036" },

@@ -12,6 +12,7 @@ import { bedNearWindowOrRadiator } from "./rules/items/bed-near-window-or-radiat
 import { fridgeNearStove } from "./rules/items/fridge-near-stove";
 import { heavyOnDrywall } from "./rules/items/heavy-on-drywall";
 import { itemAboveCeiling } from "./rules/items/item-above-ceiling";
+import { doorBlockedByItem } from "./rules/items/door-blocked-by-item";
 import { itemCollision } from "./rules/items/item-collision";
 import { itemFrontBlocked } from "./rules/items/item-front-blocked";
 import { itemNarrowPassage } from "./rules/items/item-narrow-passage";
@@ -27,6 +28,7 @@ export const rules: readonly Rule[] = [
   doorInteriorInExterior,
   doorNearCorner,
   doorSwingClash,
+  doorBlockedByItem,
   finishWrongSurface,
   floorWoodInWetRoom,
   itemCollision,

@@ -1,12 +1,17 @@
 import {
+  activePlan,
   addOpening,
   FULL_CHANGE,
+  swingLeaves,
+  sweepPolygon,
   updateSettings,
   type Project,
 } from "@kvadratura/model";
 import { describe, expect, it } from "vitest";
 import type { Rule } from "../../types";
+import { placedOpenings } from "../placed-openings";
 import { bedNearWindowOrRadiator } from "./bed-near-window-or-radiator";
+import { doorBlockedByItem } from "./door-blocked-by-item";
 import { fridgeNearStove } from "./fridge-near-stove";
 import { heavyOnDrywall } from "./heavy-on-drywall";
 import { itemAboveCeiling } from "./item-above-ceiling";
@@ -229,5 +234,52 @@ describe("item.non-standard-size", () => {
       size: { width: 3600, depth: 450, height: 2900 },
     });
     expect(count(itemNonStandardSize, room)).toBe(0);
+  });
+});
+
+describe("door.blocked-by-item", () => {
+  const withDoor = () => {
+    const room = emptyRoom();
+    const project = addOpening({
+      wallId: wallAtTop(room),
+      catalogId: "door.swing",
+      offset: 1000,
+      width: 800,
+      height: 2000,
+      sillHeight: 0,
+      hinge: "left",
+      swing: "inside",
+      sillDepth: null,
+      sashes: [],
+    }).run(room);
+    const door = placedOpenings(activePlan(project))[0]!;
+    const sweep = sweepPolygon(swingLeaves(door, door.type.sashes)[0]!);
+    const middle = {
+      x: Math.round(sweep.reduce((sum, p) => sum + p.x, 0) / sweep.length),
+      y: Math.round(sweep.reduce((sum, p) => sum + p.y, 0) / sweep.length),
+    };
+    return { project, middle };
+  };
+
+  it("catches a chest of drawers in the door swing", () => {
+    const { project, middle } = withDoor();
+    expect(
+      count(
+        doorBlockedByItem,
+        put(project, "a", "drawers", middle.x, middle.y),
+      ),
+    ).toBe(1);
+  });
+  it("accepts furniture away from the door", () => {
+    const { project } = withDoor();
+    expect(
+      count(doorBlockedByItem, put(project, "a", "drawers", 3300, 2500)),
+    ).toBe(0);
+  });
+  it("lets the door swing over a rug", () => {
+    const { project, middle } = withDoor();
+    expect(
+      count(doorBlockedByItem, put(project, "a", "rug", middle.x, middle.y)),
+    ).toBe(0);
   });
 });
