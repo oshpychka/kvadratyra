@@ -3,6 +3,7 @@ import {
   cmToMm,
   formatArea,
   formatDate,
+  formatHour,
   formatLength,
   formatPrice,
   formatTime,
@@ -19,6 +20,8 @@ describe("i18n", () => {
     expect(formatDate(new Date(2026, 10, 10))).toBe("10.11.2026");
     expect(formatTime(new Date(2026, 0, 1, 14, 5))).toBe("14:05");
     expect(cmToMm(270.5)).toBe(2705);
+    expect(formatHour(13)).toBe("13:00");
+    expect(formatHour(6.25)).toBe("6:15");
   });
 
   it("picks Ukrainian plural forms", () => {

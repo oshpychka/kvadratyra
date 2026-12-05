@@ -1,12 +1,22 @@
 import { formatLength, NBSP } from "./format";
 import type { PluralForms } from "./plural";
+import { ukFurniture } from "./uk-furniture";
+import { ukWalk } from "./uk-walk";
 
 type Params = Record<string, string | number>;
 
 const lengthParam = (params: Params, name: string) =>
   formatLength(Number(params[name]));
 
+const axisNames: Record<string, string> = {
+  width: "ширина",
+  depth: "глибина",
+  height: "висота",
+};
+
 export const uk = {
+  ...ukFurniture,
+  ...ukWalk,
   "app.name": "Квадратура",
   "app.skipToContent": "Перейти до змісту",
 
@@ -123,6 +133,7 @@ export const uk = {
   "finish.tabCeiling": "Стеля",
   "finish.tabs": "Розділи кімнати",
   "finish.material": "Матеріал",
+  "finish.wallpaperKind": "Вид шпалер",
   "finish.color": "Колір",
   "finish.colorCode": "Код кольору",
   "finish.colorError": "Формат #RRGGBB",
@@ -168,7 +179,25 @@ export const uk = {
   "ceiling.cold": "Холодне",
 
   "material.paint": "Фарба",
-  "material.wallpaper": "Шпалери",
+  "material.wallpaper": "Однотонні шпалери",
+  "material.wallpaperStripes": "Шпалери в смужку",
+  "material.wallpaperCheck": "Шпалери в клітинку",
+  "material.wallpaperGeometric": "Геометричні шпалери",
+  "material.wallpaperDamask": "Шпалери з вензелями",
+  "material.wallpaperFloral": "Шпалери з квітами",
+  "material.wallpaperLinen": "Текстильні шпалери",
+  "material.wallpaperJacquard": "Жакардові шпалери",
+  "material.wallpaperConcrete": "Шпалери під бетон",
+  "materialGroup.wallpaper": "Шпалери",
+  "wallpaperKind.wallpaper": "Однотонні",
+  "wallpaperKind.wallpaperStripes": "Смужка",
+  "wallpaperKind.wallpaperCheck": "Клітинка",
+  "wallpaperKind.wallpaperGeometric": "Геометрія",
+  "wallpaperKind.wallpaperDamask": "Вензелі",
+  "wallpaperKind.wallpaperFloral": "Квіти",
+  "wallpaperKind.wallpaperLinen": "Текстиль",
+  "wallpaperKind.wallpaperJacquard": "Жакард",
+  "wallpaperKind.wallpaperConcrete": "Під бетон",
   "material.ceramicTile": "Керамічна плитка",
   "material.porcelainStoneware": "Керамограніт",
   "material.decorativePlaster": "Декоративна штукатурка",
@@ -285,6 +314,9 @@ export const uk = {
   "shortcuts.plan": "План",
   "shortcuts.view3d": "3D",
   "shortcuts.delete": "Видалити вибране",
+  "shortcuts.catalog": "Каталог меблів і світла",
+  "shortcuts.rotate": "Повернути предмет, з Shift у інший бік",
+  "shortcuts.duplicate": "Дублювати предмет або світильник",
   "shortcuts.escape": "Завершити стіну або зняти вибір",
   "shortcuts.undo": "Скасувати",
   "shortcuts.redo": "Повторити",
@@ -368,6 +400,26 @@ export const uk = {
     "Цей матеріал не призначений для такої поверхні. Виберіть інший.",
   "rules.floor.wood-in-wet-room": () =>
     "Ламінат і паркет бояться вологи. У ванній краще плитка, керамограніт або наливна підлога.",
+  "rules.item.collision": () =>
+    "Предмет заходить у стіну або в інший предмет. Посуньте його.",
+  "rules.item.above-ceiling": (params: Params) =>
+    `Предмет вищий за стелю (${lengthParam(params, "ceiling")}). Зменште висоту.`,
+  "rules.item.narrow-passage": (params: Params) =>
+    `Прохід перед предметом ${lengthParam(params, "gap")}. Щоб пройти, треба хоча б ${lengthParam(params, "minPassage")}, зручно 90${NBSP}см.`,
+  "rules.item.front-blocked": (params: Params) =>
+    params.kind === "drawers"
+      ? "Шухляди впираються в предмет або стіну і не висунуться повністю."
+      : "Дверцята впираються в предмет або стіну і не відчиняться повністю.",
+  "rules.kitchen.fridge-near-stove": (params: Params) =>
+    `Холодильник за ${lengthParam(params, "gap")} від плити. Виробники радять щонайменше ${lengthParam(params, "minGap")}, інакше він нагрівається і швидше зношується.`,
+  "rules.item.heavy-on-drywall": () =>
+    "Це висить на гіпсокартоні. Потрібна закладна в стіні, інакше кріплення може не витримати.",
+  "rules.bed.near-window-or-radiator": (params: Params) =>
+    params.reason === "window"
+      ? "Узголів’я під вікном, звідти тягне холодом. Краще поставити ліжко до глухої стіни."
+      : "Ліжко біля батареї, вночі буде сухо й спекотно. Краще відступити хоча б на 50 см.",
+  "rules.item.non-standard-size": (params: Params) =>
+    `Нестандартний розмір: зазвичай ${axisNames[String(params.axis)] ?? ""} від ${lengthParam(params, "min")} до ${lengthParam(params, "max")}. Перевірте, чи такий предмет є в продажу.`,
   "rules.room.too-small": () =>
     "Схоже, це випадкова кімната площею менше 1 м². Перевірте, чи стіни стоять там, де треба.",
 

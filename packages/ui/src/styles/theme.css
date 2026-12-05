@@ -50,6 +50,14 @@
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-slow: 250ms;
+  --animate-rise-in: rise-in var(--duration-fast) var(--ease-out);
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
 
   --z-index-panel: 10;
   --z-index-popover: 30;

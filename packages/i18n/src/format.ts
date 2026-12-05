@@ -46,3 +46,8 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, {
 export const formatTime = (date: Date) => timeFormat.format(date);
 
 export const formatDate = (date: Date) => dateFormat.format(date);
+
+export const formatHour = (hours: number) => {
+  const minutes = Math.round(hours * 60) % (24 * 60);
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+};

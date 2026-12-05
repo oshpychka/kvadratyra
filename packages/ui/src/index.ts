@@ -9,6 +9,8 @@ export { CompactSwitch } from "./components/CompactSwitch";
 export { Island } from "./components/Island";
 export { Kbd } from "./components/Kbd";
 export { PanelSection } from "./components/PanelSection";
+export { SearchField } from "./components/SearchField";
+export { Slider } from "./components/Slider";
 export { Select } from "./components/Select";
 export { Checkbox } from "./components/Checkbox";
 export { SegmentedControl } from "./components/SegmentedControl";

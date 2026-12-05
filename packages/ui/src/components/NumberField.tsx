@@ -21,6 +21,7 @@ type NumberFieldProps = ValueProps & {
   step?: number;
   precision?: number;
   placeholder?: string;
+  hideLabel?: boolean;
   className?: string;
 };
 
@@ -50,6 +51,7 @@ export function NumberField(props: NumberFieldProps) {
     step = 1,
     precision = 0,
     placeholder,
+    hideLabel = false,
     className,
   } = props;
   const id = useId();
@@ -109,7 +111,7 @@ export function NumberField(props: NumberFieldProps) {
 
   return (
     <div className={cx("flex min-w-0 flex-col gap-1", className)}>
-      <label htmlFor={id} className={compactLabel}>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : compactLabel}>
         {label}
       </label>
       <div className={compactBox(invalid)}>
