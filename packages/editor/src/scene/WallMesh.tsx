@@ -6,13 +6,13 @@ import type { WallBody } from "./wall-bodies";
 import { wallGeometry } from "./wall-geometry";
 
 export function WallMesh({ body }: { body: WallBody }) {
-  const { wall, origin, direction, along, parts, openEnds } = body;
+  const { wall, origin, direction, along, parts, openEnds, cuts } = body;
   const geometries = useMemo(
     () =>
       parts.map((part) =>
-        wallGeometry(part, wall.thickness, wall.height, along, openEnds),
+        wallGeometry(part, wall.thickness, wall.height, along, openEnds, cuts),
       ),
-    [parts, wall.thickness, wall.height, along, openEnds],
+    [parts, wall.thickness, wall.height, along, openEnds, cuts],
   );
   useEffect(
     () => () => geometries.forEach((geometry) => geometry.dispose()),

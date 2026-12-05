@@ -8,7 +8,7 @@ import {
   Vector3,
 } from "three";
 import { MM } from "./units";
-import type { Outline, WallPart } from "./wall-bodies";
+import type { EndCut, Outline, WallPart } from "./wall-bodies";
 
 export const WALL_SLOTS = { core: 0, cap: 1, left: 2, right: 3 } as const;
 
@@ -25,12 +25,18 @@ const slotOf = (normal: Vector3, top: number, height: number) => {
   return WALL_SLOTS.core;
 };
 
+const slant = (point: Vector3, cuts: EndCut[]) => {
+  const cut = cuts.find(({ at }) => Math.abs(point.x - at * MM) < 1e-5);
+  if (cut) point.x = (point.z > 0 ? cut.left : cut.right) * MM;
+};
+
 export const wallGeometry = (
   part: WallPart,
   thickness: number,
   height: number,
   along: number,
   openEnds: number[],
+  cuts: EndCut[],
 ) => {
   const hidden = openEnds.map((x) => x * MM);
   const shape = new Shape(toVectors(part.outline));
@@ -48,6 +54,7 @@ export const wallGeometry = (
     a.fromBufferAttribute(source, index);
     b.fromBufferAttribute(source, index + 1);
     c.fromBufferAttribute(source, index + 2);
+    for (const point of [a, b, c]) slant(point, cuts);
     normal.subVectors(c, b).cross(new Vector3().subVectors(a, b)).normalize();
     if (
       Math.abs(normal.x) > FACING &&

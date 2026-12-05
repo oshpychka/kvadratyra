@@ -2,13 +2,16 @@ import { dot, normalize, sub, type Vec } from "@kvadratura/geometry";
 import {
   continuesStraight,
   junctionInset,
+  wallJoints,
   type Opening,
+  type WallJoint,
   type Plan,
   type Wall,
 } from "@kvadratura/model";
 
 export type Outline = Vec[];
 export type WallPart = { outline: Outline; holes: Outline[] };
+export type EndCut = { at: number; left: number; right: number };
 export type WallBody = {
   wall: Wall;
   origin: Vec;
@@ -16,6 +19,7 @@ export type WallBody = {
   along: number;
   parts: WallPart[];
   openEnds: number[];
+  cuts: EndCut[];
 };
 
 type Cut = { from: number; to: number; bottom: number; top: number };
@@ -132,6 +136,17 @@ const insetAt = (plan: Plan, wall: Wall, nodeId: string) => {
   return junctionInset(plan, wall, nodeId);
 };
 
+const cutOf = (
+  joint: WallJoint,
+  place: (reach: number) => number,
+): EndCut | null => {
+  if (joint.kind !== "corner" && joint.kind !== "branch") return null;
+  const overlap = joint.kind === "branch" ? STRAIGHT_OVERLAP : 0;
+  const left = place(joint.left + overlap);
+  const right = place(joint.right + overlap);
+  return { at: (left + right) / 2, left, right };
+};
+
 const startOf = (plan: Plan, wall: Wall) =>
   0 - insetAt(plan, wall, wall.startNodeId);
 
@@ -150,8 +165,11 @@ export const wallBodies = (plan: Plan): WallBody[] => {
     const length = Math.hypot(delta.x, delta.y);
     if (length === 0) return [];
     const direction = normalize(delta);
-    const from = startOf(plan, wall);
-    const to = length + insetAt(plan, wall, wall.endNodeId);
+    const joints = wallJoints(plan, wall);
+    const startCut = cutOf(joints.start, (reach) => -reach);
+    const endCut = cutOf(joints.end, (reach) => length + reach);
+    const from = startCut?.at ?? startOf(plan, wall);
+    const to = endCut?.at ?? length + insetAt(plan, wall, wall.endNodeId);
     const openEnds = [
       ...(continuesStraight(plan, wall, wall.startNodeId) ? [from] : []),
       ...(continuesStraight(plan, wall, wall.endNodeId) ? [to] : []),
@@ -169,6 +187,7 @@ export const wallBodies = (plan: Plan): WallBody[] => {
           openingsByWall.get(wall.id) ?? [],
         ),
         openEnds,
+        cuts: [startCut, endCut].filter((cut): cut is EndCut => cut !== null),
       },
     ];
   });

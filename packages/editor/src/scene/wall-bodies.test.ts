@@ -81,7 +81,7 @@ describe("wallParts", () => {
 });
 
 describe("wallBodies", () => {
-  it("gives every outer corner to exactly one wall", () => {
+  it("mitres every corner of the box", () => {
     const plan = activePlan(box());
     const spans = wallBodies(plan).map(({ parts }) => {
       const xs = parts[0]!.outline.map((point) => point.x);
@@ -92,7 +92,12 @@ describe("wallBodies", () => {
       const end = plan.nodes[wall.endNodeId]!;
       return sum + Math.hypot(end.x - start.x, end.y - start.y);
     }, 0);
-    expect(spans.reduce((sum, span) => sum + span, 0)).toBe(perimeter + 4);
+    expect(spans.reduce((sum, span) => sum + span, 0)).toBeCloseTo(perimeter);
+    for (const { wall, cuts } of wallBodies(plan)) {
+      expect(cuts).toHaveLength(2);
+      for (const cut of cuts)
+        expect(Math.abs(cut.left - cut.right)).toBeCloseTo(wall.thickness);
+    }
   });
 
   it("keeps a free wall at its drawn length", () => {

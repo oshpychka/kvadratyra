@@ -1,7 +1,7 @@
-import type { Plan } from "@kvadratura/model";
+import { jointedOutline, type Plan, type Wall } from "@kvadratura/model";
 import { useId } from "react";
 import type { Viewport } from "../store/editor-ui-store";
-import { toScreen, wallSegments, type WallSegment } from "./plan-view";
+import { toScreen } from "./plan-view";
 
 type PlanWallsProps = {
   plan: Plan;
@@ -13,32 +13,34 @@ type PlanWallsProps = {
 const OUTLINE_PX = 1.5;
 const HATCH_PX = 5;
 
-const isHeavy = ({ wall }: WallSegment) => wall.kind !== "partition";
+const isHeavy = (wall: Wall) => wall.kind !== "partition";
 
-function WallLine({
-  segment,
+function WallShape({
+  plan,
+  wall,
   viewport,
-  extra = 0,
+  outline = 0,
   className,
-  stroke,
+  fill,
 }: {
-  segment: WallSegment;
+  plan: Plan;
+  wall: Wall;
   viewport: Viewport;
-  extra?: number;
+  outline?: number;
   className?: string;
-  stroke?: string;
+  fill?: string;
 }) {
-  const start = toScreen(viewport, segment.start);
-  const end = toScreen(viewport, segment.end);
+  const points = jointedOutline(plan, wall);
+  if (!points) return null;
   return (
-    <line
-      x1={start.x}
-      y1={start.y}
-      x2={end.x}
-      y2={end.y}
-      strokeWidth={Math.max(2, segment.wall.thickness * viewport.scale) + extra}
-      strokeLinecap="square"
-      stroke={stroke}
+    <polygon
+      points={points
+        .map((point) => toScreen(viewport, point))
+        .map(({ x, y }) => `${x},${y}`)
+        .join(" ")}
+      strokeWidth={outline}
+      strokeLinejoin="round"
+      fill={fill}
       className={className}
     />
   );
@@ -51,12 +53,12 @@ export function PlanWalls({
   hoveredId,
 }: PlanWallsProps) {
   const hatchId = `hatch${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const segments = wallSegments(plan);
-  const partitions = segments.filter((segment) => !isHeavy(segment));
-  const heavy = segments.filter(isHeavy);
-  const selected = segments.find(({ wall }) => wall.id === selectedId);
-  const hovered = segments.find(
-    ({ wall }) => wall.id === hoveredId && wall.id !== selectedId,
+  const walls = Object.values(plan.walls);
+  const partitions = walls.filter((wall) => !isHeavy(wall));
+  const heavy = walls.filter(isHeavy);
+  const selected = walls.find((wall) => wall.id === selectedId);
+  const hovered = walls.find(
+    (wall) => wall.id === hoveredId && wall.id !== selectedId,
   );
 
   return (
@@ -84,43 +86,48 @@ export function PlanWalls({
           />
         </pattern>
       </defs>
-      {segments.map((segment) => (
-        <WallLine
-          key={segment.wall.id}
-          segment={segment}
+      {walls.map((wall) => (
+        <WallShape
+          key={wall.id}
+          plan={plan}
+          wall={wall}
           viewport={viewport}
-          extra={OUTLINE_PX * 2}
-          className="stroke-plan-wall"
+          outline={OUTLINE_PX * 2}
+          className="fill-plan-wall stroke-plan-wall"
         />
       ))}
-      {partitions.map((segment) => (
-        <WallLine
-          key={segment.wall.id}
-          segment={segment}
+      {partitions.map((wall) => (
+        <WallShape
+          key={wall.id}
+          plan={plan}
+          wall={wall}
           viewport={viewport}
-          className="stroke-plan-partition"
+          className="fill-plan-partition"
         />
       ))}
-      {heavy.map((segment) => (
-        <WallLine
-          key={segment.wall.id}
-          segment={segment}
+      {heavy.map((wall) => (
+        <WallShape
+          key={wall.id}
+          plan={plan}
+          wall={wall}
           viewport={viewport}
-          stroke={`url(#${hatchId})`}
+          fill={`url(#${hatchId})`}
         />
       ))}
       {hovered && (
-        <WallLine
-          segment={hovered}
+        <WallShape
+          plan={plan}
+          wall={hovered}
           viewport={viewport}
-          className="stroke-accent/35"
+          className="fill-accent/35"
         />
       )}
       {selected && (
-        <WallLine
-          segment={selected}
+        <WallShape
+          plan={plan}
+          wall={selected}
           viewport={viewport}
-          className="stroke-accent"
+          className="fill-accent"
         />
       )}
     </g>
