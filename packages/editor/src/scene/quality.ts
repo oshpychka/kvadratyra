@@ -16,6 +16,16 @@ export const qualityPresets: Record<QualityLevel, QualityPreset> = {
 export const lowerLevel = (level: QualityLevel): QualityLevel =>
   level === "high" ? "medium" : "low";
 
+export type SlowResponse = "lowerAuto" | "suggest" | null;
+
+export const respondToSlowFrames = (
+  quality: QualityChoice,
+  autoLevel: QualityLevel,
+): SlowResponse => {
+  if (quality === "auto") return autoLevel === "low" ? null : "lowerAuto";
+  return quality === "low" ? null : "suggest";
+};
+
 const MIN_FPS = 30;
 const WINDOW_SECONDS = 3;
 const IDLE_GAP = 0.25;

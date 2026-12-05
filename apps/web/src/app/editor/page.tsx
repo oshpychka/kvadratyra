@@ -1,6 +1,7 @@
 import { t } from "@kvadratura/i18n";
 import type { Metadata } from "next";
 import { EditorLoader } from "@/components/EditorLoader";
+import { OfflineSupport } from "@/components/OfflineSupport";
 
 export const metadata: Metadata = {
   title: t("meta.editorTitle"),
@@ -8,5 +9,11 @@ export const metadata: Metadata = {
 };
 
 export default function EditorPage() {
-  return <EditorLoader showDevTools={process.env.NODE_ENV !== "production"} />;
+  const production = process.env.NODE_ENV === "production";
+  return (
+    <>
+      <EditorLoader showDevTools={!production} />
+      {production && <OfflineSupport />}
+    </>
+  );
 }

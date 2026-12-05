@@ -27,7 +27,13 @@ const nextConfig: NextConfig = {
     "@kvadratura/rules",
     "@kvadratura/ui",
   ],
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    {
+      source: "/sw.js",
+      headers: [{ key: "Cache-Control", value: "no-cache" }],
+    },
+  ],
 };
 
 export default nextConfig;

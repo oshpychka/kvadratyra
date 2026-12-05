@@ -24,6 +24,7 @@ import { ChecksSummary } from "./ChecksSummary";
 import { Compass } from "./Compass";
 import { DeleteWallDialog } from "./DeleteWallDialog";
 import { DevStatsPanel } from "./DevStatsPanel";
+import { EditorNotices } from "./EditorNotices";
 import { ProjectIsland } from "./ProjectIsland";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { ShortcutsDialog } from "./ShortcutsDialog";
@@ -91,7 +92,7 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
           aria-label={t("editor.toolbar")}
           className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3 [&>*]:pointer-events-auto"
         >
-          <ProjectIsland name={project.name} status={status} online={online} />
+          <ProjectIsland project={project} status={status} online={online} />
           <ViewSwitch />
           <ChecksSummary project={project} findings={findings} />
         </header>
@@ -143,6 +144,7 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         </Island>
       </div>
 
+      <EditorNotices project={project} status={status} />
       <TabNotice state={tabs.state} onTakeOver={tabs.takeOver} />
       <DeleteWallDialog />
       <ShortcutsDialog />

@@ -2,6 +2,7 @@ import { formatLength, NBSP } from "./format";
 import type { PluralForms } from "./plural";
 import { ukFurniture } from "./uk-furniture";
 import { ukGroup } from "./uk-group";
+import { ukSystem } from "./uk-system";
 import { ukWalk } from "./uk-walk";
 
 type Params = Record<string, string | number>;
@@ -19,6 +20,7 @@ export const uk = {
   ...ukFurniture,
   ...ukWalk,
   ...ukGroup,
+  ...ukSystem,
   "app.name": "Квадратура",
   "app.skipToContent": "Перейти до змісту",
 

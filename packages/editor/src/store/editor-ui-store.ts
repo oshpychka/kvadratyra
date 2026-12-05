@@ -78,6 +78,7 @@ type EditorUiState = {
   pointerLocked: boolean;
   quality: QualityChoice;
   autoLevel: QualityLevel;
+  heavyHint: "hidden" | "shown" | "dismissed";
   checksOpen: boolean;
   focus: Focus;
   setTool: (tool: Tool) => void;
@@ -106,6 +107,7 @@ type EditorUiState = {
   setPointerLocked: (locked: boolean) => void;
   setQuality: (quality: QualityChoice) => void;
   lowerAutoLevel: () => void;
+  setHeavyHint: (heavyHint: "hidden" | "shown" | "dismissed") => void;
   setChecksOpen: (open: boolean) => void;
   focusOn: (at: { x: number; y: number }) => void;
 };
@@ -139,6 +141,7 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   pointerLocked: false,
   quality: storedQuality(),
   autoLevel: "high",
+  heavyHint: "hidden",
   checksOpen: false,
   focus: null,
   setTool: (tool) => set({ tool, selection: null, group: null, placing: null }),
@@ -197,6 +200,7 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   },
   lowerAutoLevel: () =>
     set((state) => ({ autoLevel: lowerLevel(state.autoLevel) })),
+  setHeavyHint: (heavyHint) => set({ heavyHint }),
   setChecksOpen: (checksOpen) => set({ checksOpen }),
   focusOn: (at) =>
     set((state) => ({

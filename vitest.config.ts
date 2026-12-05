@@ -8,6 +8,7 @@ export default defineConfig({
           name: "core",
           include: [
             "packages/{geometry,model,catalog,rules,i18n}/src/**/*.test.ts",
+            "apps/web/src/lib/**/*.test.ts",
           ],
           environment: "node",
         },

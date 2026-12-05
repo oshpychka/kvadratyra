@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFpsWatch, lowerLevel } from "./quality";
+import { createFpsWatch, lowerLevel, respondToSlowFrames } from "./quality";
 
 const run = (watch: (delta: number) => boolean, fps: number, seconds: number) =>
   Array.from({ length: Math.round(fps * seconds) }, () => watch(1 / fps)).some(
@@ -25,5 +25,12 @@ describe("quality", () => {
     expect(lowerLevel("high")).toBe("medium");
     expect(lowerLevel("medium")).toBe("low");
     expect(lowerLevel("low")).toBe("low");
+  });
+
+  it("lowers auto quality quietly and suggests it for a fixed choice", () => {
+    expect(respondToSlowFrames("auto", "high")).toBe("lowerAuto");
+    expect(respondToSlowFrames("auto", "low")).toBeNull();
+    expect(respondToSlowFrames("high", "high")).toBe("suggest");
+    expect(respondToSlowFrames("low", "high")).toBeNull();
   });
 });

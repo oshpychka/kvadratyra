@@ -3,6 +3,7 @@ import { IconButton, Toast } from "@kvadratura/ui";
 import { Camera } from "lucide-react";
 import { useEffect, useState } from "react";
 import { takeSnapshot, useSnapshotReady } from "../scene/snapshot";
+import { download } from "../storage/download";
 import { selectProject, useProjectStore } from "../store/project-store";
 
 const NOTICE_MS = 2500;
@@ -11,15 +12,6 @@ const pad = (value: number) => String(value).padStart(2, "0");
 
 const fileName = (project: string, date: Date) =>
   `${project} ${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}-${pad(date.getMinutes())}.png`;
-
-const download = (blob: Blob, name: string) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
-};
 
 export function SnapshotButton() {
   const name = useProjectStore((state) => selectProject(state)?.name ?? "");
