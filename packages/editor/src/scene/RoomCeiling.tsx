@@ -51,12 +51,13 @@ export function RoomCeiling({ room, floor, height }: RoomCeilingProps) {
           rotation-x={Math.PI / 2}
           position-y={level.height * MM}
           material={material}
+          castShadow
         >
           <shapeGeometry args={[shapeOf(level.outer, level.hole, 1)]} />
         </mesh>
       ))}
       {sides.map((geometry, index) => (
-        <mesh key={index} geometry={geometry} material={material} />
+        <mesh key={index} geometry={geometry} material={material} castShadow />
       ))}
       {cove && (
         <mesh geometry={cove}>

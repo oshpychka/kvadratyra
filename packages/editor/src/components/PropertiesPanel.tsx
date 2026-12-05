@@ -3,6 +3,8 @@ import { activePlan, roomShapes, type Project } from "@kvadratura/model";
 import { Island } from "@kvadratura/ui";
 import { useEditorUi } from "../store/editor-ui-store";
 import { ApartmentSection } from "./ApartmentSection";
+import { ItemSection } from "./item/ItemSection";
+import { LightSection } from "./item/LightSection";
 import { NewOpeningSection } from "./NewOpeningSection";
 import { NewWallSection } from "./NewWallSection";
 import { OpeningSection } from "./OpeningSection";
@@ -18,6 +20,10 @@ export function PropertiesPanel({ project }: { project: Project }) {
     selection?.kind === "wall" ? plan.walls[selection.id] : undefined;
   const opening =
     selection?.kind === "opening" ? plan.openings[selection.id] : undefined;
+  const item =
+    selection?.kind === "item" ? plan.items[selection.id] : undefined;
+  const light =
+    selection?.kind === "light" ? plan.lights[selection.id] : undefined;
   const roomShape =
     selection?.kind === "room"
       ? roomShapes(plan).find((shape) => shape.room.id === selection.id)
@@ -54,9 +60,16 @@ export function PropertiesPanel({ project }: { project: Project }) {
           settings={project.settings}
         />
       )}
-      {tool === "select" && !wall && !roomShape && !opening && (
-        <ApartmentSection settings={project.settings} plan={plan} />
+      {tool === "select" && item && <ItemSection key={item.id} item={item} />}
+      {tool === "select" && light && (
+        <LightSection key={light.id} light={light} />
       )}
+      {tool === "select" &&
+        !wall &&
+        !roomShape &&
+        !opening &&
+        !item &&
+        !light && <ApartmentSection settings={project.settings} plan={plan} />}
     </Island>
   );
 }

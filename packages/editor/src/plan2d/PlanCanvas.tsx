@@ -1,18 +1,24 @@
 import { t } from "@kvadratura/i18n";
 import { activePlan, openingFrame, type Project } from "@kvadratura/model";
 import { cx } from "@kvadratura/ui";
-import { useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
+import { isOver, registerDropTarget } from "../components/catalog/catalog-drag";
 import { useEditorUi } from "../store/editor-ui-store";
 import { NodeHandles } from "./NodeHandles";
 import { OpeningDimensions } from "./OpeningDimensions";
 import { OpeningSymbol } from "./OpeningSymbol";
+import { PlanFinishes } from "./PlanFinishes";
+import { PlanInterior } from "./PlanInterior";
+import { hitOpening } from "./opening-placement";
 import { PlanOpenings } from "./PlanOpenings";
 import { useOpeningTool } from "./useOpeningTool";
 import { PlanDimensions } from "./PlanDimensions";
 import { PlanGrid } from "./PlanGrid";
 import { PlanRooms } from "./PlanRooms";
 import { PlanWalls } from "./PlanWalls";
-import { toWorld } from "./plan-view";
+import { hitNode, toWorld } from "./plan-view";
+import { useItemDrag } from "./useItemDrag";
+import { usePlacement } from "./usePlacement";
 import { useCanvasSize } from "./useCanvasSize";
 import { usePanZoom } from "./usePanZoom";
 import { useSelectTool } from "./useSelectTool";
@@ -34,6 +40,9 @@ export function PlanCanvas({ project }: { project: Project }) {
   const selectTool = useSelectTool(project);
   const openingKind = tool === "door" || tool === "window" ? tool : null;
   const openingTool = useOpeningTool(project, openingKind);
+  const itemDrag = useItemDrag(project);
+  const placement = usePlacement(project);
+  const selection = useEditorUi((state) => state.selection);
 
   const selectedOpeningEntity =
     tool === "select" && selectTool.selectedOpeningId
@@ -43,7 +52,7 @@ export function PlanCanvas({ project }: { project: Project }) {
     ? openingFrame(plan, selectedOpeningEntity)
     : null;
 
-  const worldOf = (event: PointerEvent) => {
+  const worldOf = (event: { clientX: number; clientY: number }) => {
     const rect = svgRef.current!.getBoundingClientRect();
     return toWorld(viewport, {
       x: event.clientX - rect.left,
@@ -63,22 +72,51 @@ export function PlanCanvas({ project }: { project: Project }) {
       openingTool.click(worldOf(event), viewport.scale);
       return;
     }
-    if (!selectTool.down(worldOf(event), viewport.scale))
-      panZoom.startPan(event, true);
+    const point = worldOf(event);
+    if (placement.active) {
+      placement.click(point);
+      return;
+    }
+    const onHandle =
+      hitNode(plan, point, 8 / viewport.scale) ||
+      hitOpening(plan, point, 6 / viewport.scale);
+    if (!onHandle && itemDrag.down(point, viewport.scale)) return;
+    if (!selectTool.down(point, viewport.scale)) panZoom.startPan(event, true);
   };
+
+  const drop = placement.drop;
+  useEffect(
+    () =>
+      registerDropTarget((target, clientX, clientY) => {
+        const svg = svgRef.current;
+        if (!svg || !isOver(svg, clientX, clientY)) return false;
+        const rect = svg.getBoundingClientRect();
+        return drop(
+          target,
+          toWorld(viewport, {
+            x: clientX - rect.left,
+            y: clientY - rect.top,
+          }),
+        );
+      }),
+    [drop, viewport],
+  );
 
   const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
     if (panZoom.movePan(event)) return;
     const point = worldOf(event);
     if (tool === "wall") wallTool.move(point, viewport.scale, event.shiftKey);
     else if (openingKind) openingTool.move(point, viewport.scale);
-    else selectTool.move(point, viewport.scale, event.shiftKey);
+    else if (placement.active) placement.move(point);
+    else if (!itemDrag.move(point, viewport.scale))
+      selectTool.move(point, viewport.scale, event.shiftKey);
   };
 
   const onPointerUp = (event: PointerEvent<SVGSVGElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId);
     if (panZoom.endPan()) return;
+    if (itemDrag.up()) return;
     selectTool.up();
   };
 
@@ -88,6 +126,8 @@ export function PlanCanvas({ project }: { project: Project }) {
     [tool === "wall", "cursor-crosshair"],
     [Boolean(openingKind) && openingTool.blocked, "cursor-not-allowed"],
     [Boolean(openingKind), "cursor-copy"],
+    [placement.active, "cursor-copy"],
+    [Boolean(itemDrag.hovered), "cursor-move"],
     [Boolean(selectTool.hoveredOpening), "cursor-ew-resize"],
     [Boolean(selectTool.hoveredNode), "cursor-move"],
     [Boolean(selectTool.hovered), "cursor-pointer"],
@@ -108,18 +148,26 @@ export function PlanCanvas({ project }: { project: Project }) {
     <svg
       ref={svgRef}
       role="application"
+      data-catalog-drop=""
       aria-label={t("plan.label")}
       aria-roledescription={t("plan.roleDescription")}
       className={cx("absolute inset-0 size-full touch-none bg-paper", cursor)}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerLeave={openingTool.leave}
+      onPointerLeave={() => {
+        openingTool.leave();
+        placement.leave();
+      }}
       onPointerCancel={() => {
         panZoom.endPan();
+        itemDrag.abort();
         selectTool.abort();
       }}
-      onDoubleClick={() => tool === "wall" && wallTool.finish()}
+      onDoubleClick={() => {
+        if (tool === "wall") wallTool.finish();
+        else placement.finish();
+      }}
       onContextMenu={(event) => {
         event.preventDefault();
         if (tool === "wall") wallTool.finish();
@@ -132,6 +180,7 @@ export function PlanCanvas({ project }: { project: Project }) {
         selectedId={tool === "select" ? selectTool.selectedRoomId : null}
         hoveredId={tool === "select" ? selectTool.hoveredRoom : null}
       />
+      <PlanFinishes plan={plan} viewport={viewport} />
       <PlanWalls
         plan={plan}
         viewport={viewport}
@@ -143,6 +192,13 @@ export function PlanCanvas({ project }: { project: Project }) {
         viewport={viewport}
         selectedId={tool === "select" ? selectTool.selectedOpeningId : null}
         hoveredId={tool === "select" ? selectTool.hoveredOpening : null}
+      />
+      <PlanInterior
+        plan={plan}
+        viewport={viewport}
+        selection={tool === "select" ? selection : null}
+        hoveredItemId={tool === "select" ? itemDrag.hovered : null}
+        ghost={placement.ghost}
       />
       {openingTool.ghost && (
         <OpeningSymbol

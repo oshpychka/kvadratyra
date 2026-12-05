@@ -40,7 +40,7 @@ export function ChecksSummary({ findings, dismissals }: ChecksSummaryProps) {
         </span>
       ) : (
         <ul className="flex items-center gap-3">
-          {entries.map(([level, text, count]) => (
+          {entries.map(([level, text]) => (
             <li
               key={level}
               className="flex items-center gap-1.5 text-control text-ink"
@@ -49,8 +49,7 @@ export function ChecksSummary({ findings, dismissals }: ChecksSummaryProps) {
                 aria-hidden="true"
                 className={cx("size-2 rounded-full", dots[level])}
               />
-              <span className="tabular-nums">{count}</span>
-              <span className="text-ink-muted">{text}</span>
+              <span className="text-ink-muted tabular-nums">{text}</span>
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
 import { t } from "@kvadratura/i18n";
 import { IconButton, Island } from "@kvadratura/ui";
-import { Keyboard, MousePointer2 } from "lucide-react";
+import { Keyboard, MousePointer2, Sofa } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { useEditorUi, type Tool } from "../store/editor-ui-store";
 import { DoorIcon, WallIcon, WindowIcon } from "./PlanIcons";
@@ -32,6 +32,8 @@ export function ToolRail() {
   const setTool = useEditorUi((state) => state.setTool);
   const setView = useEditorUi((state) => state.setView);
   const openShortcuts = useEditorUi((state) => state.setShortcutsOpen);
+  const catalogOpen = useEditorUi((state) => state.catalogOpen);
+  const setCatalogOpen = useEditorUi((state) => state.setCatalogOpen);
 
   return (
     <Island
@@ -51,10 +53,21 @@ export function ToolRail() {
           icon={<Icon className="size-[18px]" strokeWidth={1.75} />}
           onClick={() => {
             setTool(tool);
+            if (tool !== "select") setCatalogOpen(false);
             if (tool !== "select") setView("plan");
           }}
         />
       ))}
+      <IconButton
+        label={t("catalog.open")}
+        shortcut="C"
+        tooltipSide="right"
+        selected={catalogOpen}
+        aria-expanded={catalogOpen}
+        className="size-10"
+        icon={<Sofa className="size-[18px]" strokeWidth={1.75} />}
+        onClick={() => setCatalogOpen(!catalogOpen)}
+      />
       <span aria-hidden="true" className="my-1 h-px w-6 bg-line" />
       <IconButton
         label={t("editor.shortcuts")}

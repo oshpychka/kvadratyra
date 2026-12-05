@@ -37,3 +37,8 @@ export const glassMaterial = new MeshPhysicalMaterial({
   side: DoubleSide,
   depthWrite: false,
 });
+
+export const wallCapMaterial = new MeshStandardMaterial({
+  color: new Color("#4a4541"),
+  roughness: 0.95,
+});

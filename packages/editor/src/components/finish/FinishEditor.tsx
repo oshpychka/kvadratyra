@@ -1,5 +1,11 @@
-import { findMaterial, type Surface } from "@kvadratura/catalog";
-import { t } from "@kvadratura/i18n";
+import {
+  findMaterial,
+  groupMembers,
+  materialsFor,
+  type Material,
+  type Surface,
+} from "@kvadratura/catalog";
+import { t, type MessageKey } from "@kvadratura/i18n";
 import {
   createFinish,
   glossSchema,
@@ -11,7 +17,31 @@ import { ClipboardPaste, Copy } from "lucide-react";
 import { useEditorUi } from "../../store/editor-ui-store";
 import { ColorField } from "./ColorField";
 import { FinishLayoutFields } from "./FinishLayoutFields";
-import { MaterialGrid } from "./MaterialGrid";
+import { MaterialGrid, type MaterialChoice } from "./MaterialGrid";
+
+const choiceId = (material: Material) =>
+  material.group ? `group:${material.group}` : material.id;
+
+const surfaceChoices = (surface: Surface): MaterialChoice[] => {
+  const seen = new Set<string>();
+  return materialsFor(surface).flatMap((material) => {
+    const id = choiceId(material);
+    if (seen.has(id)) return [];
+    seen.add(id);
+    const label = material.group
+      ? t(`materialGroup.${material.group}`)
+      : t(`material.${material.id}` as MessageKey);
+    return [{ id, material, label, color: material.baseColor }];
+  });
+};
+
+const kindChoices = (material: Material, color: string | null) =>
+  groupMembers(material.group).map((member) => ({
+    id: member.id,
+    material: member,
+    label: t(`wallpaperKind.${member.id}` as MessageKey),
+    color: color ?? member.baseColor,
+  }));
 
 type FinishEditorProps = {
   surface: Surface;
@@ -63,16 +93,33 @@ export function FinishEditor({
         </div>
       </div>
       <MaterialGrid
-        surface={surface}
-        value={mixed ? null : current.materialId}
-        onPick={(materialId) =>
+        label={t("finish.material")}
+        choices={surfaceChoices(surface)}
+        value={mixed || !material ? null : choiceId(material)}
+        onPick={(choice) =>
           onChange(
-            materialId === current.materialId && !mixed
+            material && choice.id === choiceId(material) && !mixed
               ? current
-              : createFinish(materialId, { color: current.color }),
+              : createFinish(choice.material.id, { color: current.color }),
           )
         }
       />
+      {material?.group && !mixed && (
+        <div className="flex flex-col gap-2">
+          <span className="text-xs text-ink-muted">
+            {t("finish.wallpaperKind")}
+          </span>
+          <MaterialGrid
+            label={t("finish.wallpaperKind")}
+            choices={kindChoices(material, current.color)}
+            value={current.materialId}
+            onPick={(choice) =>
+              choice.id !== current.materialId &&
+              onChange(createFinish(choice.id, { color: current.color }))
+            }
+          />
+        </div>
+      )}
       {material?.tintable && (
         <ColorField
           value={current.color ?? material.baseColor}

@@ -5,14 +5,23 @@ import {
   addWallSegment,
   createProject,
   firstLevelId,
+  type Opening,
   type Plan,
-  type Project,
+  type WallProps,
 } from "@kvadratura/model";
 import { describe, expect, it } from "vitest";
-import { wallPieces } from "./wall-pieces";
+import { wallBodies, wallParts } from "./wall-bodies";
 
 const box = () =>
   createBoxProject({ projectName: "Квартира", variantName: "Варіант 1" });
+
+const partition: WallProps = {
+  kind: "partition",
+  loadBearing: false,
+  structureMaterial: "drywall",
+  thickness: 100,
+  height: 2700,
+};
 
 const topWallId = (plan: Plan) =>
   Object.values(plan.walls).find(
@@ -21,46 +30,69 @@ const topWallId = (plan: Plan) =>
       plan.nodes[wall.endNodeId]!.y === 0,
   )!.id;
 
-const withOpening = (project: Project, sillHeight: number, height: number) =>
-  addOpening({
+const opening = (sillHeight: number, height: number, width = 1300) =>
+  ({
+    id: "opening",
     catalogId: "window.double",
-    wallId: topWallId(activePlan(project)),
+    wallId: "wall",
     offset: 1000,
-    width: 1300,
+    width,
     height,
     sillHeight,
     hinge: "left",
     swing: "inside",
     sillDepth: null,
     sashes: [],
-  }).run(project);
+  }) as Opening;
 
-const piecesOfTop = (project: Project) => {
-  const plan = activePlan(project);
-  return wallPieces(plan).find(({ wall }) => wall.id === topWallId(plan))!
-    .pieces;
-};
-
-describe("wallPieces", () => {
-  it("cuts a window into side, sill and lintel pieces", () => {
-    const pieces = piecesOfTop(withOpening(box(), 850, 1400));
-    expect(pieces).toHaveLength(4);
-    const heights = pieces.map((piece) => piece.size[1]).sort();
-    expect(heights).toEqual([0.45, 0.85, 2.7, 2.7]);
+describe("wallParts", () => {
+  it("cuts a window as a hole in one solid", () => {
+    const parts = wallParts(0, 4000, 2700, [opening(850, 1400)]);
+    expect(parts).toHaveLength(1);
+    expect(parts[0]!.outline).toHaveLength(4);
+    expect(parts[0]!.holes).toEqual([
+      [
+        { x: 1000, y: 850 },
+        { x: 2300, y: 850 },
+        { x: 2300, y: 2250 },
+        { x: 1000, y: 2250 },
+      ],
+    ]);
   });
 
-  it("leaves no sill under a door", () => {
-    expect(piecesOfTop(withOpening(box(), 0, 2000))).toHaveLength(3);
+  it("notches a door from the floor", () => {
+    const [part] = wallParts(0, 4000, 2700, [opening(0, 2000, 900)]);
+    expect(part!.holes).toEqual([]);
+    expect(part!.outline.map(({ x, y }) => [x, y])).toEqual([
+      [0, 0],
+      [1000, 0],
+      [1000, 2000],
+      [1900, 2000],
+      [1900, 0],
+      [4000, 0],
+      [4000, 2700],
+      [0, 2700],
+    ]);
   });
 
-  it("extends a wall into the corner by half of the joining wall", () => {
-    const [piece] = piecesOfTop(box());
+  it("splits the wall at a full height opening", () => {
+    expect(wallParts(0, 4000, 2700, [opening(0, 2700, 900)])).toHaveLength(2);
+  });
+});
+
+describe("wallBodies", () => {
+  it("gives every outer corner to exactly one wall", () => {
     const plan = activePlan(box());
-    const top = plan.walls[topWallId(plan)]!;
-    const start = plan.nodes[top.startNodeId]!;
-    const end = plan.nodes[top.endNodeId]!;
-    const length = Math.abs(end.x - start.x);
-    expect(piece!.size[0]).toBeCloseTo((length + top.thickness) / 1000);
+    const spans = wallBodies(plan).map(({ parts }) => {
+      const xs = parts[0]!.outline.map((point) => point.x);
+      return Math.max(...xs) - Math.min(...xs);
+    });
+    const perimeter = Object.values(plan.walls).reduce((sum, wall) => {
+      const start = plan.nodes[wall.startNodeId]!;
+      const end = plan.nodes[wall.endNodeId]!;
+      return sum + Math.hypot(end.x - start.x, end.y - start.y);
+    }, 0);
+    expect(spans.reduce((sum, span) => sum + span, 0)).toBe(perimeter + 4);
   });
 
   it("keeps a free wall at its drawn length", () => {
@@ -69,15 +101,44 @@ describe("wallPieces", () => {
       firstLevelId(activePlan(base)),
       { x: 0, y: 0 },
       { x: 3000, y: 0 },
-      {
-        kind: "partition",
-        loadBearing: false,
-        structureMaterial: "drywall",
-        thickness: 100,
-        height: 2700,
-      },
+      partition,
     ).run(base);
-    const [piece] = wallPieces(activePlan(project))[0]!.pieces;
-    expect(piece!.size[0]).toBeCloseTo(3);
+    const outline = wallBodies(activePlan(project))[0]!.parts[0]!.outline;
+    expect(Math.max(...outline.map((point) => point.x))).toBe(3000);
+    expect(Math.min(...outline.map((point) => point.x))).toBe(0);
+  });
+
+  it("stops a wall that meets a through wall at its face", () => {
+    const base = createProject({ name: "Квартира", variantName: "Варіант 1" });
+    const level = firstLevelId(activePlan(base));
+    const line = addWallSegment(
+      level,
+      { x: 0, y: 0 },
+      { x: 4000, y: 0 },
+      { ...partition, thickness: 400 },
+    ).run(base);
+    const project = addWallSegment(
+      level,
+      { x: 2000, y: 0 },
+      { x: 2000, y: 2000 },
+      partition,
+    ).run(line);
+    const plan = activePlan(project);
+    const stem = wallBodies(plan).find(({ wall }) => wall.thickness === 100)!;
+    const outline = stem.parts[0]!.outline.map((point) => point.x);
+    expect(Math.min(...outline)).toBe(199);
+  });
+
+  it("cuts an opening placed on the wall", () => {
+    const project = box();
+    const plan = activePlan(project);
+    const withWindow = addOpening({
+      ...opening(850, 1400),
+      wallId: topWallId(plan),
+    }).run(project);
+    const body = wallBodies(activePlan(withWindow)).find(
+      ({ wall }) => wall.id === topWallId(plan),
+    )!;
+    expect(body.parts[0]!.holes).toHaveLength(1);
   });
 });

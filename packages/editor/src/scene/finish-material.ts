@@ -1,13 +1,17 @@
 import { findMaterial, parquetTextures } from "@kvadratura/catalog";
 import { createFinish, type Finish, type Gloss } from "@kvadratura/model";
 import { Color, MeshStandardMaterial, type Texture } from "three";
+import { tileMaps } from "../finishes/tile-maps";
 import {
-  carpetPattern,
+  drawWallpaper,
+  WALLPAPER_PERIOD_MM,
+} from "../finishes/wallpaper-designs";
+import {
+  fromCanvas,
+  luminanceMap,
+  normalOnly,
   photoMaps,
-  slatPattern,
-  tilePattern,
-  wallpaperPattern,
-  type Pattern,
+  slatCanvas,
 } from "./finish-textures";
 
 const glossRoughness: Record<Gloss, number> = {
@@ -36,8 +40,7 @@ const place = (
   return texture;
 };
 
-const placePattern = (pattern: Pattern, finish: Finish) =>
-  place(pattern.texture, pattern.period, finish);
+const WALLPAPER_PX = 512;
 
 const build = (finish: Finish) => {
   const material = findMaterial(finish.materialId);
@@ -46,9 +49,12 @@ const build = (finish: Finish) => {
     material?.glossy && finish.gloss
       ? glossRoughness[finish.gloss]
       : (material?.roughness ?? 0.9);
-  const result = new MeshStandardMaterial({ roughness });
+  const result = new MeshStandardMaterial({
+    roughness,
+    color: new Color(color),
+  });
   if (!material) return result;
-  if (material.look === "photo" && material.texture) {
+  if (material.texture) {
     const texture =
       material.id === "parquet"
         ? parquetTextures[finish.pattern]
@@ -66,18 +72,40 @@ const build = (finish: Finish) => {
     return result;
   }
   const tile = finish.tile ?? material.tile;
-  if (material.look === "tile" && tile)
-    result.map = placePattern(
-      tilePattern(tile, color, finish.pattern === "offset"),
+  if (material.look === "tile" && tile) {
+    const maps = tileMaps(tile, color, finish.pattern === "offset", roughness);
+    result.map = place(fromCanvas(maps.map, true), maps.period, finish);
+    result.normalMap = place(
+      fromCanvas(maps.normalMap, false),
+      maps.period,
       finish,
     );
-  else if (material.look === "wallpaper")
-    result.map = placePattern(wallpaperPattern(color), finish);
-  else if (material.look === "carpet")
-    result.map = placePattern(carpetPattern(color), finish);
-  else if (material.look === "slats")
-    result.map = placePattern(slatPattern(color), finish);
-  else result.color = new Color(color);
+    result.roughnessMap = place(
+      fromCanvas(maps.roughnessMap, false),
+      maps.period,
+      finish,
+    );
+    result.roughness = 1;
+    result.color = new Color("#ffffff");
+    return result;
+  }
+  if (material.design) {
+    const period: [number, number] = [WALLPAPER_PERIOD_MM, WALLPAPER_PERIOD_MM];
+    const canvas = drawWallpaper(material.design, color, WALLPAPER_PX);
+    result.map = place(fromCanvas(canvas, true), period, finish);
+    result.color = new Color("#ffffff");
+  } else if (material.look === "slats") {
+    result.map = place(fromCanvas(slatCanvas(color), true), [100, 100], finish);
+    result.color = new Color("#ffffff");
+  }
+  if (material.detail) {
+    const { id, size, contrast, normalScale } = material.detail;
+    const period: [number, number] = [size, size];
+    result.normalMap = place(normalOnly(id), period, finish);
+    result.normalScale.set(normalScale, normalScale);
+    if (!result.map && contrast > 0)
+      result.map = place(luminanceMap(id, contrast), period, finish);
+  }
   return result;
 };
 

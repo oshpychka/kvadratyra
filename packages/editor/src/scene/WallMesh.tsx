@@ -1,33 +1,39 @@
-import type { Wall } from "@kvadratura/model";
 import { useEffect, useMemo } from "react";
 import { finishMaterial } from "./finish-material";
-import { pieceGeometry } from "./piece-geometry";
-import type { Piece } from "./wall-pieces";
+import { wallCapMaterial } from "./scene-materials";
+import { MM } from "./units";
+import type { WallBody } from "./wall-bodies";
+import { wallGeometry } from "./wall-geometry";
 
-export function WallMesh({ wall, pieces }: { wall: Wall; pieces: Piece[] }) {
-  const geometries = useMemo(() => pieces.map(pieceGeometry), [pieces]);
+export function WallMesh({ body }: { body: WallBody }) {
+  const { wall, origin, direction, along, parts, openEnds } = body;
+  const geometries = useMemo(
+    () =>
+      parts.map((part) =>
+        wallGeometry(part, wall.thickness, wall.height, along, openEnds),
+      ),
+    [parts, wall.thickness, wall.height, along, openEnds],
+  );
   useEffect(
     () => () => geometries.forEach((geometry) => geometry.dispose()),
     [geometries],
   );
-  const core = finishMaterial(null, "paint");
   const materials = [
-    core,
-    core,
-    core,
-    core,
+    finishMaterial(null, "paint"),
+    wallCapMaterial,
     finishMaterial(wall.finishLeft, "paint"),
     finishMaterial(wall.finishRight, "paint"),
   ];
   return (
-    <group>
-      {pieces.map((piece, index) => (
+    <group
+      position={[origin.x * MM, 0, origin.y * MM]}
+      rotation-y={-Math.atan2(direction.y, direction.x)}
+    >
+      {geometries.map((geometry, index) => (
         <mesh
           key={index}
-          geometry={geometries[index]}
+          geometry={geometry}
           material={materials}
-          position={piece.center}
-          rotation-y={piece.angle}
           castShadow
           receiveShadow
         />

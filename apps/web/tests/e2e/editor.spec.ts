@@ -80,3 +80,51 @@ test("draws a wall with a typed length and edits it", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+z");
   await expect(length).toHaveValue("200");
 });
+
+test("places a wardrobe and sets its distance to the wall", async ({
+  page,
+}) => {
+  await openEditor(page);
+  const plan = page.getByRole("application", { name: "План квартири" });
+  const box = await plan.boundingBox();
+  if (!box) throw new Error("Plan is not visible");
+
+  await page.keyboard.press("c");
+  await page.getByRole("button", { name: /^Шафа/ }).first().click();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByRole("heading", { name: "Шафа" })).toBeVisible();
+
+  const gaps = page.getByRole("button", { name: "Змінити відстань до стіни" });
+  const typed = gaps.filter({ hasText: /^100$/ });
+  await expect(typed).toHaveCount(0);
+  await gaps.first().click();
+  const input = page.getByLabel("Відстань до стіни, см");
+  await input.fill("100");
+  await input.press("Enter");
+  await expect(typed).toHaveCount(1);
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(typed).toHaveCount(0);
+
+  const bar = page.getByRole("toolbar", { name: "Дії з предметом" });
+  await bar.getByRole("button", { name: "Дублювати" }).click();
+  await expect(page.getByRole("heading", { name: "Шафа" })).toBeVisible();
+  await bar.getByRole("button", { name: "Видалити" }).click();
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Шафа" })).toHaveCount(0);
+});
+
+test("enters the walk and leaves it with Escape", async ({ page }) => {
+  await openEditor(page);
+  await page.keyboard.press("4");
+  const pause = page.getByRole("heading", { name: "Прогулянка" });
+  await expect(pause).toBeVisible();
+  await expect(page.getByRole("button", { name: "Почати" })).toBeVisible();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(pause).toHaveCount(0);
+  await expect(
+    page.getByRole("radio", { name: "3D", checked: true }),
+  ).toBeVisible();
+});

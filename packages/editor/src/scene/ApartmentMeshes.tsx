@@ -1,9 +1,12 @@
 import { openingFrame, type Plan, type Settings } from "@kvadratura/model";
 import { useMemo } from "react";
+import { litLightIds } from "../lighting/light-sources";
+import { ItemMesh } from "./ItemMesh";
+import { LightMesh } from "./LightMesh";
 import { OpeningMesh } from "./OpeningMesh";
 import { RoomSurfaces } from "./RoomSurfaces";
 import { WallMesh } from "./WallMesh";
-import { wallPieces } from "./wall-pieces";
+import { wallBodies } from "./wall-bodies";
 import { MM } from "./units";
 
 export const planBounds = (plan: Plan) => {
@@ -30,7 +33,7 @@ export function ApartmentMeshes({
   settings,
   showCeiling,
 }: ApartmentMeshesProps) {
-  const walls = useMemo(() => wallPieces(plan), [plan]);
+  const walls = useMemo(() => wallBodies(plan), [plan]);
   const frames = useMemo(
     () =>
       Object.values(plan.openings).flatMap((opening) => {
@@ -45,6 +48,9 @@ export function ApartmentMeshes({
     [frames],
   );
 
+  const lights = useMemo(() => Object.values(plan.lights), [plan.lights]);
+  const lit = useMemo(() => litLightIds(lights), [lights]);
+
   return (
     <group>
       <RoomSurfaces
@@ -53,11 +59,17 @@ export function ApartmentMeshes({
         doors={doors}
         showCeiling={showCeiling}
       />
-      {walls.map(({ wall, pieces }) => (
-        <WallMesh key={wall.id} wall={wall} pieces={pieces} />
+      {walls.map((body) => (
+        <WallMesh key={body.wall.id} body={body} />
       ))}
       {frames.map((frame) => (
         <OpeningMesh key={frame.opening.id} frame={frame} />
+      ))}
+      {Object.values(plan.items).map((item) => (
+        <ItemMesh key={item.id} item={item} />
+      ))}
+      {lights.map((light) => (
+        <LightMesh key={light.id} light={light} lit={lit.has(light.id)} />
       ))}
     </group>
   );

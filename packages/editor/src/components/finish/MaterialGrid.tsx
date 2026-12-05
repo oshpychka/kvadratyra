@@ -1,30 +1,42 @@
-import { materialsFor, type Surface } from "@kvadratura/catalog";
-import { t, type MessageKey } from "@kvadratura/i18n";
+import type { Material } from "@kvadratura/catalog";
 import { cx } from "@kvadratura/ui";
 import { MaterialSwatch } from "./MaterialSwatch";
 
-type MaterialGridProps = {
-  surface: Surface;
-  value: string | null;
-  onPick: (materialId: string) => void;
+export type MaterialChoice = {
+  id: string;
+  material: Material;
+  label: string;
+  color: string;
 };
 
-export function MaterialGrid({ surface, value, onPick }: MaterialGridProps) {
+type MaterialGridProps = {
+  label: string;
+  choices: MaterialChoice[];
+  value: string | null;
+  onPick: (choice: MaterialChoice) => void;
+};
+
+export function MaterialGrid({
+  label,
+  choices,
+  value,
+  onPick,
+}: MaterialGridProps) {
   return (
     <div
       role="radiogroup"
-      aria-label={t("finish.material")}
+      aria-label={label}
       className="grid grid-cols-3 gap-x-1.5 gap-y-2"
     >
-      {materialsFor(surface).map((material) => {
-        const selected = material.id === value;
+      {choices.map((choice) => {
+        const selected = choice.id === value;
         return (
           <button
-            key={material.id}
+            key={choice.id}
             type="button"
             role="radio"
             aria-checked={selected}
-            onClick={() => onPick(material.id)}
+            onClick={() => onPick(choice)}
             className={cx(
               "group flex flex-col gap-1 rounded-md p-1 text-left transition-colors duration-150",
               "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
@@ -37,7 +49,7 @@ export function MaterialGrid({ surface, value, onPick }: MaterialGridProps) {
                 selected && "ring-2 ring-accent",
               )}
             >
-              <MaterialSwatch material={material} color={material.baseColor} />
+              <MaterialSwatch material={choice.material} color={choice.color} />
             </span>
             <span
               className={cx(
@@ -47,7 +59,7 @@ export function MaterialGrid({ surface, value, onPick }: MaterialGridProps) {
                   : "text-ink-muted group-hover:text-ink",
               )}
             >
-              {t(`material.${material.id}` as MessageKey)}
+              {choice.label}
             </span>
           </button>
         );

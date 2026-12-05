@@ -1,13 +1,15 @@
-import { t } from "@kvadratura/i18n";
+import { formatHour, t } from "@kvadratura/i18n";
 import { canRedo, canUndo } from "@kvadratura/model";
-import { IconButton, Island } from "@kvadratura/ui";
+import { IconButton, Island, Slider } from "@kvadratura/ui";
 import {
   Maximize,
   Minus,
+  Moon,
   PanelTop,
   Plus,
   Redo2,
   Ruler,
+  Sun,
   Undo2,
 } from "lucide-react";
 import { useEditorUi } from "../store/editor-ui-store";
@@ -33,6 +35,9 @@ export function ViewControls() {
   const toggleDimensions = useEditorUi((state) => state.toggleDimensions);
   const showCeiling = useEditorUi((state) => state.showCeiling);
   const toggleCeiling = useEditorUi((state) => state.toggleCeiling);
+  const timeOfDay = useEditorUi((state) => state.timeOfDay);
+  const setTimeOfDay = useEditorUi((state) => state.setTimeOfDay);
+  const night = timeOfDay < 6 || timeOfDay >= 21;
   const mod = isMac() ? "⌘" : "Ctrl+";
   const percent = Math.round((scale / ZOOM_100) * 100);
   const icon = "size-4";
@@ -106,17 +111,42 @@ export function ViewControls() {
           />
         </>
       )}
-      {view === "3d" && (
+      {view !== "plan" && (
         <>
           <Divider />
-          <IconButton
-            size="sm"
-            label={t("editor.ceiling")}
-            tooltipSide="top"
-            selected={showCeiling}
-            icon={<PanelTop className={icon} />}
-            onClick={toggleCeiling}
-          />
+          {view === "3d" && (
+            <>
+              <IconButton
+                size="sm"
+                label={t("editor.ceiling")}
+                tooltipSide="top"
+                selected={showCeiling}
+                icon={<PanelTop className={icon} />}
+                onClick={toggleCeiling}
+              />
+              <Divider />
+            </>
+          )}
+          <div className="flex items-center gap-2.5 pr-2 pl-1.5">
+            {night ? (
+              <Moon aria-hidden="true" className="size-4 text-ink-muted" />
+            ) : (
+              <Sun aria-hidden="true" className="size-4 text-ink-muted" />
+            )}
+            <Slider
+              label={t("view.timeOfDay")}
+              value={timeOfDay}
+              min={0}
+              max={23.75}
+              step={0.25}
+              valueText={formatHour(timeOfDay)}
+              onChange={setTimeOfDay}
+              className="w-32"
+            />
+            <output className="w-10 text-right text-control text-ink-muted tabular-nums">
+              {formatHour(timeOfDay)}
+            </output>
+          </div>
         </>
       )}
     </Island>

@@ -5,11 +5,22 @@ export type RoomTab = "room" | "floor" | "walls" | "ceiling";
 
 export type Tool = "select" | "wall" | "door" | "window";
 
-export type ViewMode = "plan" | "3d";
+export type ViewMode = "plan" | "3d" | "fly" | "walk";
 
 export type Selection = {
-  kind: "wall" | "room" | "opening";
+  kind: "wall" | "room" | "opening" | "item" | "light";
   id: string;
+} | null;
+
+export type Placing = { kind: "item" | "light"; catalogId: string } | null;
+
+export type SceneAnchor = { x: number; y: number } | null;
+
+export type CatalogDrag = {
+  kind: "item" | "light";
+  catalogId: string;
+  x: number;
+  y: number;
 } | null;
 
 export type Viewport = { x: number; y: number; scale: number };
@@ -34,6 +45,13 @@ type EditorUiState = {
   fitRequest: number;
   shortcutsOpen: boolean;
   pendingDeleteId: string | null;
+  catalogOpen: boolean;
+  placing: Placing;
+  timeOfDay: number;
+  moving: boolean;
+  catalogDrag: CatalogDrag;
+  sceneAnchor: SceneAnchor;
+  pointerLocked: boolean;
   setTool: (tool: Tool) => void;
   setView: (view: ViewMode) => void;
   select: (selection: Selection) => void;
@@ -48,6 +66,13 @@ type EditorUiState = {
   requestFit: () => void;
   setShortcutsOpen: (open: boolean) => void;
   setPendingDelete: (wallId: string | null) => void;
+  setCatalogOpen: (open: boolean) => void;
+  setPlacing: (placing: Placing) => void;
+  setTimeOfDay: (hour: number) => void;
+  setMoving: (moving: boolean) => void;
+  setCatalogDrag: (drag: CatalogDrag) => void;
+  setSceneAnchor: (anchor: SceneAnchor) => void;
+  setPointerLocked: (locked: boolean) => void;
 };
 
 const clampScale = (scale: number) =>
@@ -68,7 +93,14 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   fitRequest: 0,
   shortcutsOpen: false,
   pendingDeleteId: null,
-  setTool: (tool) => set({ tool, selection: null }),
+  catalogOpen: false,
+  placing: null,
+  timeOfDay: 13,
+  moving: false,
+  catalogDrag: null,
+  sceneAnchor: null,
+  pointerLocked: false,
+  setTool: (tool) => set({ tool, selection: null, placing: null }),
   setView: (view) => set({ view }),
   select: (selection) => set({ selection }),
   toggleDimensions: () =>
@@ -98,4 +130,16 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   requestFit: () => set((state) => ({ fitRequest: state.fitRequest + 1 })),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   setPendingDelete: (pendingDeleteId) => set({ pendingDeleteId }),
+  setCatalogOpen: (catalogOpen) =>
+    set(
+      catalogOpen
+        ? { catalogOpen, tool: "select" }
+        : { catalogOpen, placing: null },
+    ),
+  setPlacing: (placing) => set({ placing, tool: "select" }),
+  setTimeOfDay: (timeOfDay) => set({ timeOfDay }),
+  setMoving: (moving) => set({ moving }),
+  setCatalogDrag: (catalogDrag) => set({ catalogDrag }),
+  setSceneAnchor: (sceneAnchor) => set({ sceneAnchor }),
+  setPointerLocked: (pointerLocked) => set({ pointerLocked }),
 }));
