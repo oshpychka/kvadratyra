@@ -50,3 +50,26 @@ test("lists only public pages in the sitemap", async ({ request }) => {
   expect(sitemap).not.toContain("/editor");
   expect(sitemap).not.toContain("/demo");
 });
+
+test("assembles the apartment on the first screen of a wide screen", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "the phone keeps the picture");
+  await page.goto("/");
+  const caption = page.locator("[aria-live=polite]");
+  await expect(caption).toContainText("1/6", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Зупинити анімацію" }).click();
+  await expect(
+    page.getByRole("button", { name: "Продовжити анімацію" }),
+  ).toBeVisible();
+});
+
+test("keeps the still picture when motion is reduced", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("img", { name: /^Двокімнатна квартира в 3D/ }),
+  ).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.locator("canvas")).toHaveCount(0);
+});

@@ -1,8 +1,7 @@
 import { t } from "@kvadratura/i18n";
 import { buttonStyles } from "@kvadratura/ui";
-import Image from "next/image";
 import Link from "next/link";
-import heroImage from "../../../public/images/landing/apartment-3d.webp";
+import { HeroVisual } from "./HeroVisual";
 
 export function Hero() {
   return (
@@ -22,15 +21,7 @@ export function Hero() {
         </div>
         <p className="text-sm text-ink-subtle">{t("hero.note")}</p>
       </div>
-      <div className="overflow-hidden rounded-lg bg-surface">
-        <Image
-          src={heroImage}
-          alt={t("hero.imageAlt")}
-          priority
-          sizes="(min-width: 1024px) 640px, 100vw"
-          className="h-auto w-full"
-        />
-      </div>
+      <HeroVisual />
     </section>
   );
 }
