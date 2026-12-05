@@ -33,6 +33,22 @@ export const dismissFinding = (findingKey: string): Command => ({
         },
 });
 
+export const restoreFinding = (findingKey: string): Command => ({
+  name: "restoreFinding",
+  run: (project) =>
+    project.dismissals.findings.includes(findingKey)
+      ? {
+          ...project,
+          dismissals: {
+            ...project.dismissals,
+            findings: project.dismissals.findings.filter(
+              (key) => key !== findingKey,
+            ),
+          },
+        }
+      : project,
+});
+
 export const muteRule = (ruleId: string): Command => ({
   name: "muteRule",
   run: (project) =>

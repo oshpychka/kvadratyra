@@ -33,6 +33,8 @@ const storedQuality = (): QualityChoice => {
   return qualityChoices.find((choice) => choice === stored) ?? "auto";
 };
 
+export type Focus = { at: { x: number; y: number }; request: number } | null;
+
 export type SceneAnchor = { x: number; y: number } | null;
 
 export type CatalogDrag = {
@@ -73,6 +75,8 @@ type EditorUiState = {
   pointerLocked: boolean;
   quality: QualityChoice;
   autoLevel: QualityLevel;
+  checksOpen: boolean;
+  focus: Focus;
   setTool: (tool: Tool) => void;
   setView: (view: ViewMode) => void;
   select: (selection: Selection) => void;
@@ -96,6 +100,8 @@ type EditorUiState = {
   setPointerLocked: (locked: boolean) => void;
   setQuality: (quality: QualityChoice) => void;
   lowerAutoLevel: () => void;
+  setChecksOpen: (open: boolean) => void;
+  focusOn: (at: { x: number; y: number }) => void;
 };
 
 const clampScale = (scale: number) =>
@@ -125,6 +131,8 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   pointerLocked: false,
   quality: storedQuality(),
   autoLevel: "high",
+  checksOpen: false,
+  focus: null,
   setTool: (tool) => set({ tool, selection: null, placing: null }),
   setView: (view) => set({ view }),
   select: (selection) => set({ selection }),
@@ -174,4 +182,9 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   },
   lowerAutoLevel: () =>
     set((state) => ({ autoLevel: lowerLevel(state.autoLevel) })),
+  setChecksOpen: (checksOpen) => set({ checksOpen }),
+  focusOn: (at) =>
+    set((state) => ({
+      focus: { at, request: (state.focus?.request ?? 0) + 1 },
+    })),
 }));

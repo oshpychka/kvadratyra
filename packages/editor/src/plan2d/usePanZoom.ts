@@ -22,6 +22,8 @@ const isMouseWheel = (event: WheelEvent) =>
     Number.isInteger(event.deltaY) &&
     Math.abs(event.deltaY) >= MOUSE_WHEEL_STEP);
 
+const FOCUS_SCALE = 0.1;
+
 export const usePanZoom = (
   ref: RefObject<SVGSVGElement | null>,
   plan: Plan,
@@ -34,6 +36,8 @@ export const usePanZoom = (
   const pan = useRef<{ x: number; y: number } | null>(null);
   const planRef = useRef(plan);
   const fitted = useRef(-1);
+  const focus = useEditorUi((state) => state.focus);
+  const focused = useRef(useEditorUi.getState().focus?.request ?? 0);
 
   useEffect(() => {
     planRef.current = plan;
@@ -46,6 +50,17 @@ export const usePanZoom = (
       fitViewport(planRef.current, size.width, size.height, PANEL_FRAME),
     );
   }, [fitRequest, size.width, size.height, setViewport]);
+
+  useEffect(() => {
+    if (!focus || size.width === 0 || focused.current === focus.request) return;
+    focused.current = focus.request;
+    const scale = Math.max(useEditorUi.getState().viewport.scale, FOCUS_SCALE);
+    setViewport({
+      scale,
+      x: size.width / 2 - focus.at.x * scale,
+      y: size.height / 2 - focus.at.y * scale,
+    });
+  }, [focus, size.width, size.height, setViewport]);
 
   useEffect(() => {
     const element = ref.current;

@@ -337,6 +337,23 @@ export const uk = {
 
   "checks.title": "Перевірки",
   "checks.empty": "Проблем не знайдено",
+  "checks.list": "Усі перевірки проєкту",
+  "checks.close": "Закрити перевірки",
+  "checks.error": "Помилки",
+  "checks.warning": "Попередження",
+  "checks.hint": "Поради",
+  "checks.show": "Показати",
+  "checks.dismiss": "Не показувати більше",
+  "checks.hidden": "Приховані",
+  "checks.restore": "Повернути",
+  "checks.allClear":
+    "Усе гаразд. Коли редактор помітить проблему, вона з’явиться тут.",
+  "checks.disclaimer":
+    "Перевірки є рекомендаціями і не замінюють проєкт від інженера. Перепланування та роботи з несучими стінами, газом і електрикою потребують погодження та фахівців.",
+  "checks.source.norm": "Норма",
+  "checks.source.manufacturer": "Вимоги виробників",
+  "checks.source.ergonomics": "Ергономіка",
+  "checks.source.proposal": "Рекомендація",
 
   "dev.fps": "FPS",
   "dev.frameTime": "Кадр, мс",

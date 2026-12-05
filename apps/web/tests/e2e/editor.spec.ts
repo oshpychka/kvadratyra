@@ -139,3 +139,15 @@ test("saves a snapshot of the 3d view as png", async ({ page }) => {
     page.getByRole("status").filter({ hasText: "Знімок збережено" }),
   ).toBeVisible();
 });
+
+test("opens the checks panel with the disclaimer", async ({ page }) => {
+  await openEditor(page);
+  const toggle = page.getByRole("button", { name: /Перевірки/ });
+  await toggle.click();
+  const panel = page.getByRole("region", { name: "Усі перевірки проєкту" });
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText("не замінюють проєкт від інженера");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});

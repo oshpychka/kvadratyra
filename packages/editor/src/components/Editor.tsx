@@ -88,7 +88,7 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         >
           <ProjectIsland name={project.name} status={status} online={online} />
           <ViewSwitch />
-          <ChecksSummary findings={findings} dismissals={project.dismissals} />
+          <ChecksSummary project={project} findings={findings} />
         </header>
         {editing && (
           <>

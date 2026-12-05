@@ -3,6 +3,7 @@ import { createProject } from "../create-project";
 import { activePlan, firstLevelId } from "../plan";
 import {
   dismissFinding,
+  restoreFinding,
   muteRule,
   setCeilingHeight,
   unmuteRule,
@@ -48,6 +49,8 @@ describe("project commands", () => {
     const project = projectWithWalls();
     const dismissed = dismissFinding("a").run(dismissFinding("a").run(project));
     expect(dismissed.dismissals.findings).toEqual(["a"]);
+    expect(restoreFinding("a").run(dismissed).dismissals.findings).toEqual([]);
+    expect(restoreFinding("b").run(dismissed)).toBe(dismissed);
     const muted = muteRule("door.near-corner").run(project);
     expect(muted.dismissals.rules).toEqual(["door.near-corner"]);
     expect(unmuteRule("door.near-corner").run(muted).dismissals.rules).toEqual(
