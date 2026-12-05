@@ -8,6 +8,14 @@ import { openingOverlap } from "./rules/opening-overlap";
 import { roomTooSmall } from "./rules/room-too-small";
 import { wallOverlap } from "./rules/wall-overlap";
 import { wallTooShort } from "./rules/wall-too-short";
+import { bedNearWindowOrRadiator } from "./rules/items/bed-near-window-or-radiator";
+import { fridgeNearStove } from "./rules/items/fridge-near-stove";
+import { heavyOnDrywall } from "./rules/items/heavy-on-drywall";
+import { itemAboveCeiling } from "./rules/items/item-above-ceiling";
+import { itemCollision } from "./rules/items/item-collision";
+import { itemFrontBlocked } from "./rules/items/item-front-blocked";
+import { itemNarrowPassage } from "./rules/items/item-narrow-passage";
+import { itemNonStandardSize } from "./rules/items/item-non-standard-size";
 import type { Rule } from "./types";
 
 export const rules: readonly Rule[] = [
@@ -21,4 +29,12 @@ export const rules: readonly Rule[] = [
   doorSwingClash,
   finishWrongSurface,
   floorWoodInWetRoom,
+  itemCollision,
+  itemAboveCeiling,
+  itemNarrowPassage,
+  itemFrontBlocked,
+  fridgeNearStove,
+  heavyOnDrywall,
+  bedNearWindowOrRadiator,
+  itemNonStandardSize,
 ];

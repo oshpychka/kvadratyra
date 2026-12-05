@@ -153,6 +153,40 @@ describe("door.near-corner", () => {
       0,
     );
   });
+  it("ignores a straight continuation of the wall", () => {
+    const base = createProject({ name: "Квартира", variantName: "Варіант 1" });
+    const levelId = firstLevelId(activePlan(base));
+    const props = {
+      kind: "partition" as const,
+      loadBearing: false,
+      structureMaterial: "drywall" as const,
+      thickness: 100,
+      height: 2700,
+    };
+    const first = addWallSegment(
+      levelId,
+      { x: 0, y: 0 },
+      { x: 2000, y: 0 },
+      props,
+    ).run(base);
+    const split = addWallSegment(
+      levelId,
+      { x: 2000, y: 0 },
+      { x: 4000, y: 0 },
+      props,
+    ).run(first);
+    const plan = activePlan(split);
+    const left = Object.values(plan.walls).find(
+      (wall) =>
+        Math.max(
+          plan.nodes[wall.startNodeId]!.x,
+          plan.nodes[wall.endNodeId]!.x,
+        ) === 2000,
+    )!;
+    expect(
+      count(doorNearCorner, place(split, { wallId: left.id, offset: 1150 })),
+    ).toBe(0);
+  });
   it("ignores a free wall end", () => {
     const free = corridor();
     expect(
