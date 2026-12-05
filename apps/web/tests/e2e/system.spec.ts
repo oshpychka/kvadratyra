@@ -68,3 +68,10 @@ test("refuses a file that is not a project", async ({ page }) => {
       .filter({ hasText: "Це не файл проєкту Квадратури." }),
   ).toBeVisible();
 });
+
+test("offers the demo instead of the editor on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/editor");
+  await page.getByRole("link", { name: "Подивитися демо-проєкт" }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+});

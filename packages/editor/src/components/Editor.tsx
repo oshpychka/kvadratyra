@@ -1,5 +1,5 @@
 import { t } from "@kvadratura/i18n";
-import { Island, Spinner } from "@kvadratura/ui";
+import { buttonStyles, Island, Spinner } from "@kvadratura/ui";
 import { MonitorSmartphone } from "lucide-react";
 import { useState } from "react";
 import { useAutosave } from "../hooks/useAutosave";
@@ -141,6 +141,9 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
           />
           <h1 className="text-base font-semibold">{project.name}</h1>
           <p className="text-sm text-ink-muted">{t("editor.desktopOnly")}</p>
+          <a href="/demo" className={buttonStyles("primary")}>
+            {t("demo.open")}
+          </a>
         </Island>
       </div>
 

@@ -38,13 +38,27 @@ const sunOffset = (
   ];
 };
 
+export type CameraAngle = "angled" | "top";
+
 type ApartmentSceneProps = {
   project: Project;
   label: string;
   stats: { continuous: boolean; onSample: (stats: FrameStats) => void } | null;
+  readOnly?: boolean;
+  angle?: CameraAngle;
+  distance?: number;
 };
 
-export function ApartmentScene({ project, label, stats }: ApartmentSceneProps) {
+const TOP_OFFSET = 0.001;
+
+export function ApartmentScene({
+  project,
+  label,
+  stats,
+  readOnly = false,
+  angle = "angled",
+  distance = 1,
+}: ApartmentSceneProps) {
   const plan = activePlan(project);
   const settings = project.settings;
   const bounds = planBounds(plan);
@@ -78,15 +92,19 @@ export function ApartmentScene({ project, label, stats }: ApartmentSceneProps) {
     [plan, settings, showCeiling, timeOfDay],
   );
   const reach =
-    Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, 4) * 1.6;
+    Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, 4) *
+    1.6 *
+    distance;
   const home = useMemo(
     () =>
-      [
-        center[0] - reach * 0.35,
-        reach * 0.95,
-        center[2] + reach * 0.8,
-      ] as const,
-    [center, reach],
+      angle === "top"
+        ? ([center[0], reach * 1.15, center[2] + TOP_OFFSET] as const)
+        : ([
+            center[0] - reach * 0.35,
+            reach * 0.95,
+            center[2] + reach * 0.8,
+          ] as const),
+    [angle, center, reach],
   );
   const shadowReach = Math.max(9, reach * 0.5);
   const offset = sunOffset(settings.northAngle, solar.azimuth, solar.elevation);
@@ -162,8 +180,8 @@ export function ApartmentScene({ project, label, stats }: ApartmentSceneProps) {
         <WalkControls project={project} mode={firstPerson} />
       ) : (
         <>
-          <ScenePicking project={project} />
-          <SceneSelection project={project} />
+          {!readOnly && <ScenePicking project={project} />}
+          {!readOnly && <SceneSelection project={project} />}
           <OrbitView home={home} target={center} />
         </>
       )}

@@ -2,6 +2,7 @@ import { formatLength, NBSP } from "./format";
 import type { PluralForms } from "./plural";
 import { ukFurniture } from "./uk-furniture";
 import { ukGroup } from "./uk-group";
+import { ukLanding } from "./uk-landing";
 import { ukSystem } from "./uk-system";
 import { ukWalk } from "./uk-walk";
 
@@ -21,6 +22,7 @@ export const uk = {
   ...ukWalk,
   ...ukGroup,
   ...ukSystem,
+  ...ukLanding,
   "app.name": "Квадратура",
   "app.skipToContent": "Перейти до змісту",
 
@@ -480,7 +482,7 @@ export const uk = {
   },
 } as const satisfies Record<
   string,
-  string | PluralForms | ((params: Params) => string)
+  string | readonly string[] | PluralForms | ((params: Params) => string)
 >;
 
 export type Dictionary = typeof uk;
