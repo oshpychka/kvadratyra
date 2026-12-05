@@ -1,11 +1,10 @@
 import { t } from "@kvadratura/i18n";
-import { IconButton, Island } from "@kvadratura/ui";
+import { BrandMark, IconButton, Island } from "@kvadratura/ui";
 import type { Project } from "@kvadratura/model";
 import { FilePlus2 } from "lucide-react";
 import { useState } from "react";
 import type { SaveStatus } from "../hooks/useAutosave";
 import { useReplaceProject } from "../hooks/useReplaceProject";
-import { BrandMark } from "./BrandMark";
 import { ProjectFileActions } from "./ProjectFileActions";
 import { TemplateGallery } from "./gallery/TemplateGallery";
 import { SaveIndicator } from "./SaveIndicator";

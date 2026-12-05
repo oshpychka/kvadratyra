@@ -1,10 +1,15 @@
-export function BrandMark({ label }: { label: string }) {
+import { cx } from "../lib/cx";
+
+type BrandMarkProps = { label?: string; className?: string };
+
+export function BrandMark({ label, className }: BrandMarkProps) {
   return (
     <svg
       viewBox="0 0 24 24"
-      role="img"
+      role={label ? "img" : undefined}
       aria-label={label}
-      className="size-6 shrink-0"
+      aria-hidden={label ? undefined : true}
+      className={cx("size-6 shrink-0", className)}
     >
       <rect width="24" height="24" rx="6" className="fill-accent" />
       <path

@@ -1,3 +1,4 @@
+export { BrandMark } from "./components/BrandMark";
 export { Button } from "./components/Button";
 export { buttonStyles } from "./lib/button-styles";
 export { IconButton } from "./components/IconButton";

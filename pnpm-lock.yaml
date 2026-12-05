@@ -281,6 +281,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@kvadratura/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
       '@kvadratura/editor':
         specifier: workspace:*
         version: link:../../packages/editor

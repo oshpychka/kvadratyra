@@ -3,6 +3,7 @@ import type { PluralForms } from "./plural";
 import { ukFurniture } from "./uk-furniture";
 import { ukGroup } from "./uk-group";
 import { ukLanding } from "./uk-landing";
+import { ukLegal } from "./uk-legal";
 import { ukSystem } from "./uk-system";
 import { ukWalk } from "./uk-walk";
 
@@ -23,6 +24,7 @@ export const uk = {
   ...ukGroup,
   ...ukSystem,
   ...ukLanding,
+  ...ukLegal,
   "app.name": "Квадратура",
   "app.skipToContent": "Перейти до змісту",
 

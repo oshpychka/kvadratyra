@@ -4,7 +4,9 @@ test("landing leads to the editor without sign up", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "uk");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  const cta = page.getByRole("link", { name: "Створити свій інтер’єр" });
+  const cta = page
+    .getByRole("link", { name: "Створити свій інтер’єр" })
+    .first();
   await expect(cta).toBeInViewport();
   await cta.click();
   await expect(page).toHaveURL(/\/editor$/);
@@ -18,4 +20,33 @@ test("editor and dev pages stay out of search", async ({ request }) => {
   expect(robots).toContain("Disallow: /editor");
   const designSystem = await request.get("/dev/design-system");
   expect(designSystem.status()).toBe(404);
+});
+
+test("shows the demo apartment from the landing", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Подивитися демо" }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+  await expect(
+    page.getByRole("img", { name: "3D-модель демо-квартири" }),
+  ).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("radio", { name: "Зверху" }).check({ force: true });
+  await expect(page.getByRole("radio", { name: "Зверху" })).toBeChecked();
+});
+
+test("links the legal pages from the footer", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Ліцензії" }).click();
+  await expect(page.getByRole("heading", { name: "Ліцензії" })).toBeVisible();
+  await expect(page.getByText("Onest", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Політика конфіденційності" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Політика конфіденційності" }),
+  ).toBeVisible();
+});
+
+test("lists only public pages in the sitemap", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/privacy</loc>");
+  expect(sitemap).not.toContain("/editor");
+  expect(sitemap).not.toContain("/demo");
 });

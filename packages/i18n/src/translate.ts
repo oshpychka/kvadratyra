@@ -11,10 +11,14 @@ export type MessageKey = KeysOf<string>;
 
 export type PluralKey = KeysOf<PluralForms>;
 
+export type ListKey = KeysOf<readonly string[]>;
+
 export const t = (key: MessageKey, params: Params = {}) =>
   uk[key].replace(/\{(\w+)\}/g, (match, name: string) =>
     String(params[name] ?? match),
   );
+
+export const tList = (key: ListKey): readonly string[] => uk[key];
 
 export const tCount = (key: PluralKey, count: number) =>
   countOf(count, uk[key]);
