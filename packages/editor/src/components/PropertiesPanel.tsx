@@ -2,7 +2,9 @@ import { t } from "@kvadratura/i18n";
 import { activePlan, roomShapes, type Project } from "@kvadratura/model";
 import { Island } from "@kvadratura/ui";
 import { useEditorUi } from "../store/editor-ui-store";
+import { existingMembers } from "../plan2d/marquee";
 import { ApartmentSection } from "./ApartmentSection";
+import { GroupSection } from "./GroupSection";
 import { ItemSection } from "./item/ItemSection";
 import { LightSection } from "./item/LightSection";
 import { NewOpeningSection } from "./NewOpeningSection";
@@ -15,7 +17,9 @@ import { WallSection } from "./WallSection";
 export function PropertiesPanel({ project }: { project: Project }) {
   const tool = useEditorUi((state) => state.tool);
   const selection = useEditorUi((state) => state.selection);
+  const stored = useEditorUi((state) => state.group);
   const plan = activePlan(project);
+  const group = stored && existingMembers(plan, stored);
   const wall =
     selection?.kind === "wall" ? plan.walls[selection.id] : undefined;
   const opening =
@@ -64,7 +68,9 @@ export function PropertiesPanel({ project }: { project: Project }) {
       {tool === "select" && light && (
         <LightSection key={light.id} light={light} />
       )}
+      {tool === "select" && group && <GroupSection group={group} />}
       {tool === "select" &&
+        !group &&
         !wall &&
         !roomShape &&
         !opening &&

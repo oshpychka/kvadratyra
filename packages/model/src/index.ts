@@ -19,5 +19,6 @@ export * from "./defaults";
 export * from "./wall-sides";
 export * from "./commands/finishes";
 export * from "./commands/items";
+export * from "./commands/group";
 export * from "./item-footprint";
 export * from "./wall-joints";

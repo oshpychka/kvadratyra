@@ -23,6 +23,11 @@ const isMouseWheel = (event: WheelEvent) =>
     Math.abs(event.deltaY) >= MOUSE_WHEEL_STEP);
 
 const FOCUS_SCALE = 0.1;
+const CLICK_PX = 4;
+
+type Pan = { x: number; y: number; button: number; moved: boolean };
+
+export type FinishedPan = { button: number; moved: boolean };
 
 export const usePanZoom = (
   ref: RefObject<SVGSVGElement | null>,
@@ -33,7 +38,7 @@ export const usePanZoom = (
   const fitRequest = useEditorUi((state) => state.fitRequest);
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
-  const pan = useRef<{ x: number; y: number } | null>(null);
+  const pan = useRef<Pan | null>(null);
   const planRef = useRef(plan);
   const fitted = useRef(-1);
   const focus = useEditorUi((state) => state.focus);
@@ -115,13 +120,20 @@ export const usePanZoom = (
   }, []);
 
   const startPan = useCallback(
-    (event: PointerEvent<SVGSVGElement>, force = false) => {
-      if (!force && !(event.button === 1 || (event.button === 0 && spaceHeld)))
-        return false;
+    (event: PointerEvent<SVGSVGElement>) => {
+      const panButton =
+        event.button === 1 ||
+        event.button === 2 ||
+        (event.button === 0 && spaceHeld);
+      if (!panButton) return false;
       event.preventDefault();
       event.currentTarget.setPointerCapture(event.pointerId);
-      pan.current = { x: event.clientX, y: event.clientY };
-      setIsPanning(true);
+      pan.current = {
+        x: event.clientX,
+        y: event.clientY,
+        button: event.button,
+        moved: false,
+      };
       return true;
     },
     [spaceHeld],
@@ -129,24 +141,31 @@ export const usePanZoom = (
 
   const movePan = useCallback(
     (event: PointerEvent<SVGSVGElement>) => {
-      if (!pan.current) return false;
+      const current = pan.current;
+      if (!current) return false;
+      const dx = event.clientX - current.x;
+      const dy = event.clientY - current.y;
+      if (!current.moved && Math.hypot(dx, dy) < CLICK_PX) return true;
+      if (!current.moved) setIsPanning(true);
       const { viewport } = useEditorUi.getState();
-      setViewport({
-        ...viewport,
-        x: viewport.x + event.clientX - pan.current.x,
-        y: viewport.y + event.clientY - pan.current.y,
-      });
-      pan.current = { x: event.clientX, y: event.clientY };
+      setViewport({ ...viewport, x: viewport.x + dx, y: viewport.y + dy });
+      pan.current = {
+        ...current,
+        x: event.clientX,
+        y: event.clientY,
+        moved: true,
+      };
       return true;
     },
     [setViewport],
   );
 
-  const endPan = useCallback(() => {
-    if (!pan.current) return false;
+  const endPan = useCallback((): FinishedPan | null => {
+    const current = pan.current;
+    if (!current) return null;
     pan.current = null;
     setIsPanning(false);
-    return true;
+    return { button: current.button, moved: current.moved };
   }, []);
 
   return { startPan, movePan, endPan, isPanning, spaceHeld };

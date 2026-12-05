@@ -176,6 +176,14 @@ export const useSelectTool = (project: Project) => {
     setSnap(null);
   }, [cancel]);
 
+  const selectedWall =
+    selection?.kind === "wall" ? plan.walls[selection.id] : undefined;
+  const handleNodeIds = [
+    hoveredNode,
+    selectedWall?.startNodeId,
+    selectedWall?.endNodeId,
+  ].filter((id): id is string => Boolean(id));
+
   return {
     down,
     move,
@@ -186,8 +194,8 @@ export const useSelectTool = (project: Project) => {
     hoveredNode,
     hoveredRoom,
     hoveredOpening,
+    handleNodeIds,
     selectedOpeningId: selection?.kind === "opening" ? selection.id : null,
-    selectedId: selection?.kind === "wall" ? selection.id : null,
     selectedRoomId: selection?.kind === "room" ? selection.id : null,
   };
 };

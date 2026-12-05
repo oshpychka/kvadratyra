@@ -5,10 +5,10 @@ import { LightSymbol } from "./LightSymbol";
 type PlanLightsProps = {
   plan: Plan;
   viewport: Viewport;
-  selectedId: string | null;
+  selectedIds: readonly string[];
 };
 
-export function PlanLights({ plan, viewport, selectedId }: PlanLightsProps) {
+export function PlanLights({ plan, viewport, selectedIds }: PlanLightsProps) {
   return (
     <g>
       {Object.values(plan.lights).map((light) => (
@@ -16,7 +16,7 @@ export function PlanLights({ plan, viewport, selectedId }: PlanLightsProps) {
           key={light.id}
           light={light}
           viewport={viewport}
-          tone={light.id === selectedId ? "selected" : "plain"}
+          tone={selectedIds.includes(light.id) ? "selected" : "plain"}
         />
       ))}
     </g>

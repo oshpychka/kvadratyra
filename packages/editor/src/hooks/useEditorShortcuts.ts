@@ -1,13 +1,17 @@
+import { activePlan } from "@kvadratura/model";
 import { useEffect } from "react";
+import { everything } from "../plan2d/marquee";
 import { togglePointerLock } from "../walk/pointer-lock";
 import {
   useEditorUi,
   type Tool,
   type ViewMode,
 } from "../store/editor-ui-store";
+import { useProjectStore } from "../store/project-store";
 import { isTyping } from "./is-typing";
 import { useDeleteSelection } from "./useDeleteSelection";
 import { useDuplicateSelection } from "./useDuplicateSelection";
+import { useGroupActions } from "./useGroupActions";
 import { useRotateSelection } from "./useRotateSelection";
 
 const toolKeys: Record<string, Tool> = {
@@ -27,6 +31,8 @@ export const useEditorShortcuts = () => {
   const { request } = useDeleteSelection();
   const rotate = useRotateSelection();
   const duplicate = useDuplicateSelection();
+  const { rotate: rotateGroup, requestRemove: requestGroupRemove } =
+    useGroupActions();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -41,13 +47,20 @@ export const useEditorShortcuts = () => {
         duplicate(selection);
         return;
       }
+      if (command && event.code === "KeyA" && ui.view === "plan") {
+        const project = useProjectStore.getState().history?.present;
+        if (!project) return;
+        event.preventDefault();
+        ui.selectMany(everything(activePlan(project)));
+        return;
+      }
       if (command || event.altKey) return;
       const tool = toolKeys[event.code];
       const view = viewKeys[event.code];
       if (ui.view === "walk" || ui.view === "fly") {
         if (view && !event.shiftKey) ui.setView(view);
-        else if (event.key === "Escape") ui.setView("3d");
         else if (event.code === "Tab") togglePointerLock();
+        else if (event.key === "Escape") ui.setView("3d");
         else return;
         event.preventDefault();
         return;
@@ -62,6 +75,8 @@ export const useEditorShortcuts = () => {
         ui.requestFit();
       } else if (event.code === "KeyC" && !event.shiftKey) {
         ui.setCatalogOpen(!ui.catalogOpen);
+      } else if (event.code === "KeyR" && ui.group) {
+        rotateGroup(!event.shiftKey);
       } else if (event.code === "KeyR" && ui.selection?.kind === "item") {
         rotate(ui.selection.id, event.shiftKey ? -90 : 90);
       } else if (event.code === "KeyM") {
@@ -75,6 +90,11 @@ export const useEditorShortcuts = () => {
         ui.zoomBy(1.25);
       } else if (event.key === "-") {
         ui.zoomBy(0.8);
+      } else if (
+        (event.key === "Delete" || event.key === "Backspace") &&
+        ui.group
+      ) {
+        requestGroupRemove();
       } else if (
         (event.key === "Delete" || event.key === "Backspace") &&
         ui.selection
@@ -91,5 +111,5 @@ export const useEditorShortcuts = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [request, rotate, duplicate]);
+  }, [request, rotate, duplicate, rotateGroup, requestGroupRemove]);
 };

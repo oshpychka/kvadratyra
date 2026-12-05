@@ -1,5 +1,6 @@
-import type { Finish, WallKind } from "@kvadratura/model";
+import type { Finish, Group, WallKind } from "@kvadratura/model";
 import { create } from "zustand";
+import { loneMember } from "../plan2d/marquee";
 import {
   lowerLevel,
   type QualityChoice,
@@ -55,6 +56,8 @@ type EditorUiState = {
   tool: Tool;
   view: ViewMode;
   selection: Selection;
+  group: Group | null;
+  confirmGroupDelete: boolean;
   showDimensions: boolean;
   newWallKind: WallKind;
   doorTypeId: string;
@@ -80,6 +83,9 @@ type EditorUiState = {
   setTool: (tool: Tool) => void;
   setView: (view: ViewMode) => void;
   select: (selection: Selection) => void;
+  setGroup: (group: Group | null) => void;
+  selectMany: (group: Group) => void;
+  setConfirmGroupDelete: (open: boolean) => void;
   toggleDimensions: () => void;
   setNewWallKind: (kind: WallKind) => void;
   setOpeningType: (kind: "door" | "window", typeId: string) => void;
@@ -111,6 +117,8 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   tool: "select",
   view: "plan",
   selection: null,
+  group: null,
+  confirmGroupDelete: false,
   showDimensions: true,
   newWallKind: "partition",
   doorTypeId: "door.swing",
@@ -133,10 +141,17 @@ export const useEditorUi = create<EditorUiState>((set) => ({
   autoLevel: "high",
   checksOpen: false,
   focus: null,
-  setTool: (tool) => set({ tool, selection: null, placing: null }),
+  setTool: (tool) => set({ tool, selection: null, group: null, placing: null }),
   setView: (view) => set({ view }),
-  select: (selection) => set({ selection }),
-
+  select: (selection) => set({ selection, group: null }),
+  setGroup: (group) => set({ group, selection: null }),
+  selectMany: (group) => {
+    const lone = loneMember(group);
+    if (lone || Object.values(group).every((ids) => ids.length === 0))
+      set({ selection: lone, group: null });
+    else set({ group, selection: null });
+  },
+  setConfirmGroupDelete: (confirmGroupDelete) => set({ confirmGroupDelete }),
   toggleDimensions: () =>
     set((state) => ({ showDimensions: !state.showDimensions })),
   setNewWallKind: (newWallKind) => set({ newWallKind }),

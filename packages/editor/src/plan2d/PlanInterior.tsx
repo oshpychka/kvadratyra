@@ -1,5 +1,5 @@
 import type { Plan } from "@kvadratura/model";
-import type { Selection, Viewport } from "../store/editor-ui-store";
+import type { Viewport } from "../store/editor-ui-store";
 import { ItemGaps } from "./ItemGaps";
 import { ItemSymbol } from "./ItemSymbol";
 import { LightSymbol } from "./LightSymbol";
@@ -10,7 +10,9 @@ import type { Ghost } from "./usePlacement";
 type PlanInteriorProps = {
   plan: Plan;
   viewport: Viewport;
-  selection: Selection;
+  selectedItemIds: readonly string[];
+  selectedLightIds: readonly string[];
+  measuredId: string | null;
   hoveredItemId: string | null;
   ghost: Ghost;
 };
@@ -18,27 +20,28 @@ type PlanInteriorProps = {
 export function PlanInterior({
   plan,
   viewport,
-  selection,
+  selectedItemIds,
+  selectedLightIds,
+  measuredId,
   hoveredItemId,
   ghost,
 }: PlanInteriorProps) {
-  const selectedItem =
-    selection?.kind === "item" ? plan.items[selection.id] : undefined;
+  const measured = measuredId ? plan.items[measuredId] : undefined;
   return (
     <>
       <PlanItems
         plan={plan}
         viewport={viewport}
-        selectedId={selectedItem?.id ?? null}
+        selectedIds={selectedItemIds}
         hoveredId={hoveredItemId}
       />
       <PlanLights
         plan={plan}
         viewport={viewport}
-        selectedId={selection?.kind === "light" ? selection.id : null}
+        selectedIds={selectedLightIds}
       />
-      {selectedItem && selectedItem.host.kind !== "item" && (
-        <ItemGaps item={selectedItem} plan={plan} viewport={viewport} />
+      {measured && measured.host.kind !== "item" && (
+        <ItemGaps item={measured} plan={plan} viewport={viewport} />
       )}
       {ghost?.kind === "item" && (
         <ItemSymbol item={ghost.draft} viewport={viewport} tone="ghost" />

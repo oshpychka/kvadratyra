@@ -5,21 +5,21 @@ import { ItemSymbol, type ItemTone } from "./ItemSymbol";
 type PlanItemsProps = {
   plan: Plan;
   viewport: Viewport;
-  selectedId: string | null;
+  selectedIds: readonly string[];
   hoveredId: string | null;
 };
 
 const toneOf = (
   id: string,
-  selectedId: string | null,
+  selectedIds: readonly string[],
   hoveredId: string | null,
 ): ItemTone =>
-  id === selectedId ? "selected" : id === hoveredId ? "hover" : "plain";
+  selectedIds.includes(id) ? "selected" : id === hoveredId ? "hover" : "plain";
 
 export function PlanItems({
   plan,
   viewport,
-  selectedId,
+  selectedIds,
   hoveredId,
 }: PlanItemsProps) {
   const items = Object.values(plan.items).sort(
@@ -34,7 +34,7 @@ export function PlanItems({
           key={item.id}
           item={item}
           viewport={viewport}
-          tone={toneOf(item.id, selectedId, hoveredId)}
+          tone={toneOf(item.id, selectedIds, hoveredId)}
         />
       ))}
     </g>

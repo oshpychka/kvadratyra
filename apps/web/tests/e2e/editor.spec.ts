@@ -115,6 +115,59 @@ test("places a wardrobe and sets its distance to the wall", async ({
   await expect(page.getByRole("heading", { name: "Шафа" })).toHaveCount(0);
 });
 
+const placeWardrobe = async (page: Page) => {
+  const plan = page.getByRole("application", { name: "План квартири" });
+  const box = await plan.boundingBox();
+  if (!box) throw new Error("Plan is not visible");
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.keyboard.press("c");
+  await page.getByRole("button", { name: /^Шафа/ }).first().click();
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.click(center.x, center.y);
+  await expect(page.getByRole("heading", { name: "Шафа" })).toBeVisible();
+  await page.keyboard.press("c");
+  await page.keyboard.press("Escape");
+  return center;
+};
+
+test("selects furniture with a box on the plan", async ({ page }) => {
+  await openEditor(page);
+  const center = await placeWardrobe(page);
+  await expect(page.getByRole("heading", { name: "Шафа" })).toHaveCount(0);
+
+  const scale = await page.evaluate(() => {
+    const text = document.querySelector("output")?.textContent ?? "100";
+    return (Number.parseInt(text, 10) / 100) * 0.1;
+  });
+  const reach = 900 * scale;
+  await page.mouse.move(center.x - reach, center.y - reach);
+  await page.mouse.down();
+  await page.mouse.move(center.x + reach, center.y + reach, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("heading", { name: "Шафа" })).toBeVisible();
+});
+
+test("selects everything and removes it in one step", async ({ page }) => {
+  await openEditor(page);
+  await placeWardrobe(page);
+  await page.keyboard.press("ControlOrMeta+a");
+  const panel = page.getByRole("complementary", { name: "Властивості" });
+  await expect(panel.getByText("4 стіни, 2 прорізи, 1 предмет")).toBeVisible();
+
+  await page.keyboard.press("Delete");
+  const dialog = page.getByRole("dialog", {
+    name: "Видалити разом з несучою стіною?",
+  });
+  await dialog.getByRole("button", { name: "Видалити" }).click();
+  await expect(panel.getByText("4 стіни, 2 прорізи, 1 предмет")).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+a");
+  await expect(panel.getByText(/стіни|предмет/)).toHaveCount(0);
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await page.keyboard.press("ControlOrMeta+a");
+  await expect(panel.getByText("4 стіни, 2 прорізи, 1 предмет")).toBeVisible();
+});
+
 test("enters the walk and leaves it with Escape", async ({ page }) => {
   await openEditor(page);
   await page.keyboard.press("4");

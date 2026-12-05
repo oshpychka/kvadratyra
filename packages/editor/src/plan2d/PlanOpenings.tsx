@@ -5,16 +5,16 @@ import { OpeningSymbol, type SymbolTone } from "./OpeningSymbol";
 type PlanOpeningsProps = {
   plan: Plan;
   viewport: Viewport;
-  selectedId: string | null;
+  selectedIds: readonly string[];
   hoveredId: string | null;
 };
 
 const toneOf = (
   id: string,
-  selectedId: string | null,
+  selectedIds: readonly string[],
   hoveredId: string | null,
 ): SymbolTone => {
-  if (id === selectedId) return "selected";
+  if (selectedIds.includes(id)) return "selected";
   if (id === hoveredId) return "hover";
   return "plain";
 };
@@ -22,7 +22,7 @@ const toneOf = (
 export function PlanOpenings({
   plan,
   viewport,
-  selectedId,
+  selectedIds,
   hoveredId,
 }: PlanOpeningsProps) {
   return (
@@ -34,7 +34,7 @@ export function PlanOpenings({
             key={opening.id}
             frame={frame}
             viewport={viewport}
-            tone={toneOf(opening.id, selectedId, hoveredId)}
+            tone={toneOf(opening.id, selectedIds, hoveredId)}
           />
         ) : null;
       })}

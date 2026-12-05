@@ -1,6 +1,7 @@
 import { formatLength, NBSP } from "./format";
 import type { PluralForms } from "./plural";
 import { ukFurniture } from "./uk-furniture";
+import { ukGroup } from "./uk-group";
 import { ukWalk } from "./uk-walk";
 
 type Params = Record<string, string | number>;
@@ -17,6 +18,7 @@ const axisNames: Record<string, string> = {
 export const uk = {
   ...ukFurniture,
   ...ukWalk,
+  ...ukGroup,
   "app.name": "Квадратура",
   "app.skipToContent": "Перейти до змісту",
 
@@ -112,7 +114,7 @@ export const uk = {
   "tour.2":
     "Нові стіни малюються кліками, клавіша W. Двері та вікна ставляться на стіну: D і O.",
   "tour.3":
-    "Клацніть кімнату, щоб змінити її призначення, підлогу, стіни і стелю.",
+    "Клацніть кімнату, щоб змінити її призначення, підлогу, стіни і стелю. Потягніть по порожньому місцю, щоб виділити кілька речей рамкою, а правою кнопкою, щоб рухати план.",
   "tour.4": "Подивіться результат у 3D: клавіша 2 або перемикач угорі.",
 
   "gallery.open": "Новий проєкт",
@@ -323,13 +325,18 @@ export const uk = {
   "shortcuts.escape": "Завершити стіну або зняти вибір",
   "shortcuts.undo": "Скасувати",
   "shortcuts.redo": "Повторити",
-  "shortcuts.pan": "Рухати план",
+  "shortcuts.pan": "Рухати план, також пробіл з мишкою або два пальці",
   "shortcuts.zoom": "Масштаб",
   "shortcuts.fit": "Показати весь план",
   "shortcuts.free": "Малювати без прив’язки",
   "shortcuts.help": "Ця довідка",
-  "keys.space": "Пробіл + мишка",
+  "shortcuts.marquee": "Виділити рамкою",
+  "shortcuts.addToSelection": "Додати до виділеного або прибрати",
+  "shortcuts.selectAll": "Виділити все на плані",
+  "keys.rightDrag": "Права кнопка",
   "keys.wheel": "Колесо або щипок",
+  "keys.drag": "Тягнути по порожньому",
+  "keys.click": "Клацання",
 
   "save.idle": "Зміни ще не збережено",
   "save.saving": "Зберігається…",

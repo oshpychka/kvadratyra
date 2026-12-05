@@ -10,6 +10,7 @@ import { useTabGuard } from "../hooks/useTabGuard";
 import { useRulesWorker } from "../hooks/useRulesWorker";
 import { PlanCanvas } from "../plan2d/PlanCanvas";
 import { CatalogDragPreview } from "./catalog/CatalogDragPreview";
+import { PlanGroupBar } from "../plan2d/PlanGroupBar";
 import { PlanSelectionBar } from "../plan2d/PlanSelectionBar";
 import type { FrameStats } from "../scene/StatsProbe";
 import { ApartmentScene } from "../scene/ApartmentScene";
@@ -67,6 +68,7 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
           <>
             <PlanCanvas project={project} />
             <PlanSelectionBar project={project} />
+            <PlanGroupBar project={project} />
           </>
         ) : (
           <>

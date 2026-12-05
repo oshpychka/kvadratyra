@@ -6,7 +6,7 @@ import { toScreen } from "./plan-view";
 type PlanWallsProps = {
   plan: Plan;
   viewport: Viewport;
-  selectedId: string | null;
+  selectedIds: readonly string[];
   hoveredId: string | null;
 };
 
@@ -49,16 +49,16 @@ function WallShape({
 export function PlanWalls({
   plan,
   viewport,
-  selectedId,
+  selectedIds,
   hoveredId,
 }: PlanWallsProps) {
   const hatchId = `hatch${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const walls = Object.values(plan.walls);
   const partitions = walls.filter((wall) => !isHeavy(wall));
   const heavy = walls.filter(isHeavy);
-  const selected = walls.find((wall) => wall.id === selectedId);
+  const selected = walls.filter((wall) => selectedIds.includes(wall.id));
   const hovered = walls.find(
-    (wall) => wall.id === hoveredId && wall.id !== selectedId,
+    (wall) => wall.id === hoveredId && !selectedIds.includes(wall.id),
   );
 
   return (
@@ -122,14 +122,15 @@ export function PlanWalls({
           className="fill-accent/35"
         />
       )}
-      {selected && (
+      {selected.map((wall) => (
         <WallShape
+          key={wall.id}
           plan={plan}
-          wall={selected}
+          wall={wall}
           viewport={viewport}
           className="fill-accent"
         />
-      )}
+      ))}
     </g>
   );
 }

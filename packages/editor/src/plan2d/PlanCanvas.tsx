@@ -17,6 +17,9 @@ import { PlanGrid } from "./PlanGrid";
 import { PlanRooms } from "./PlanRooms";
 import { PlanWalls } from "./PlanWalls";
 import { hitNode, toWorld } from "./plan-view";
+import { highlighted } from "./marquee";
+import { MarqueeBox } from "./MarqueeBox";
+import { useGroupSelect } from "./useGroupSelect";
 import { useItemDrag } from "./useItemDrag";
 import { usePlacement } from "./usePlacement";
 import { useCanvasSize } from "./useCanvasSize";
@@ -43,6 +46,9 @@ export function PlanCanvas({ project }: { project: Project }) {
   const itemDrag = useItemDrag(project);
   const placement = usePlacement(project);
   const selection = useEditorUi((state) => state.selection);
+  const group = useEditorUi((state) => state.group);
+  const groupSelect = useGroupSelect(project);
+  const lit = tool === "select" ? highlighted(plan, selection, group) : null;
 
   const selectedOpeningEntity =
     tool === "select" && selectTool.selectedOpeningId
@@ -77,11 +83,15 @@ export function PlanCanvas({ project }: { project: Project }) {
       placement.click(point);
       return;
     }
+    if (event.shiftKey && groupSelect.toggle(point, viewport.scale)) return;
+    if (groupSelect.grab(point, viewport.scale)) return;
     const onHandle =
       hitNode(plan, point, 8 / viewport.scale) ||
       hitOpening(plan, point, 6 / viewport.scale);
     if (!onHandle && itemDrag.down(point, viewport.scale)) return;
-    if (!selectTool.down(point, viewport.scale)) panZoom.startPan(event, true);
+    if (selectTool.down(point, viewport.scale)) return;
+    event.preventDefault();
+    groupSelect.startBox(point, event.shiftKey);
   };
 
   const drop = placement.drop;
@@ -108,6 +118,7 @@ export function PlanCanvas({ project }: { project: Project }) {
     if (tool === "wall") wallTool.move(point, viewport.scale, event.shiftKey);
     else if (openingKind) openingTool.move(point, viewport.scale);
     else if (placement.active) placement.move(point);
+    else if (groupSelect.move(point, viewport.scale)) return;
     else if (!itemDrag.move(point, viewport.scale))
       selectTool.move(point, viewport.scale, event.shiftKey);
   };
@@ -115,7 +126,12 @@ export function PlanCanvas({ project }: { project: Project }) {
   const onPointerUp = (event: PointerEvent<SVGSVGElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId);
-    if (panZoom.endPan()) return;
+    const pan = panZoom.endPan();
+    if (pan) {
+      if (pan.button === 2 && !pan.moved && tool === "wall") wallTool.finish();
+      return;
+    }
+    if (groupSelect.up(viewport.scale)) return;
     if (itemDrag.up()) return;
     selectTool.up();
   };
@@ -133,16 +149,6 @@ export function PlanCanvas({ project }: { project: Project }) {
     [Boolean(selectTool.hovered), "cursor-pointer"],
     [Boolean(selectTool.hoveredRoom), "cursor-pointer"],
   ]);
-
-  const handleNodeIds = [
-    selectTool.hoveredNode,
-    ...(selectTool.selectedId
-      ? [
-          plan.walls[selectTool.selectedId]?.startNodeId,
-          plan.walls[selectTool.selectedId]?.endNodeId,
-        ]
-      : []),
-  ].filter((id): id is string => Boolean(id));
 
   return (
     <svg
@@ -163,15 +169,13 @@ export function PlanCanvas({ project }: { project: Project }) {
         panZoom.endPan();
         itemDrag.abort();
         selectTool.abort();
+        groupSelect.abort();
       }}
       onDoubleClick={() => {
         if (tool === "wall") wallTool.finish();
         else placement.finish();
       }}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        if (tool === "wall") wallTool.finish();
-      }}
+      onContextMenu={(event) => event.preventDefault()}
     >
       <PlanGrid viewport={viewport} width={size.width} height={size.height} />
       <PlanRooms
@@ -184,19 +188,23 @@ export function PlanCanvas({ project }: { project: Project }) {
       <PlanWalls
         plan={plan}
         viewport={viewport}
-        selectedId={tool === "select" ? selectTool.selectedId : null}
+        selectedIds={lit?.wallIds ?? []}
         hoveredId={tool === "select" ? selectTool.hovered : null}
       />
       <PlanOpenings
         plan={plan}
         viewport={viewport}
-        selectedId={tool === "select" ? selectTool.selectedOpeningId : null}
+        selectedIds={lit?.openingIds ?? []}
         hoveredId={tool === "select" ? selectTool.hoveredOpening : null}
       />
       <PlanInterior
         plan={plan}
         viewport={viewport}
-        selection={tool === "select" ? selection : null}
+        selectedItemIds={lit?.itemIds ?? []}
+        selectedLightIds={lit?.lightIds ?? []}
+        measuredId={
+          tool === "select" && selection?.kind === "item" ? selection.id : null
+        }
         hoveredItemId={tool === "select" ? itemDrag.hovered : null}
         ghost={placement.ghost}
       />
@@ -226,8 +234,15 @@ export function PlanCanvas({ project }: { project: Project }) {
         <NodeHandles
           plan={plan}
           viewport={viewport}
-          nodeIds={handleNodeIds}
+          nodeIds={selectTool.handleNodeIds}
           snap={selectTool.snap}
+        />
+      )}
+      {groupSelect.box && (
+        <MarqueeBox
+          from={groupSelect.box.from}
+          to={groupSelect.box.to}
+          viewport={viewport}
         />
       )}
       {tool === "wall" && (
