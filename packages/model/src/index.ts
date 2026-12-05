@@ -18,3 +18,5 @@ export * from "./opening-frame";
 export * from "./defaults";
 export * from "./wall-sides";
 export * from "./commands/finishes";
+export * from "./commands/items";
+export * from "./item-footprint";

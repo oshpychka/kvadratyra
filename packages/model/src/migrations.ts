@@ -66,20 +66,40 @@ const planV2 = (plan: RawRecord): RawRecord => ({
   })),
 });
 
-const migrations: Record<number, Migration> = {
-  1: (project) => ({
+const planV3 = (plan: RawRecord): RawRecord => ({
+  ...plan,
+  items: mapValues(plan.items, (item) => ({
+    host: { kind: "floor" },
+    ...item,
+  })),
+  lights: mapValues(plan.lights, (light) => ({
+    kind: "chandelier",
+    rotation: 0,
+    host: { kind: "ceiling" },
+    points: [],
+    ...light,
+  })),
+});
+
+const migratePlans =
+  (update: (plan: RawRecord) => RawRecord, formatVersion: number): Migration =>
+  (project) => ({
     ...project,
-    formatVersion: 2,
+    formatVersion,
     variants: Array.isArray(project.variants)
       ? project.variants.map((variant: RawRecord) => ({
           ...variant,
           plan:
             variant.plan && typeof variant.plan === "object"
-              ? planV2(variant.plan as RawRecord)
+              ? update(variant.plan as RawRecord)
               : variant.plan,
         }))
       : project.variants,
-  }),
+  });
+
+const migrations: Record<number, Migration> = {
+  1: migratePlans(planV2, 2),
+  2: migratePlans(planV3, 3),
 };
 
 export class ProjectFileError extends Error {

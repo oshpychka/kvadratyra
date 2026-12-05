@@ -9,9 +9,18 @@ export const materialLookSchema = z.enum([
   "photo",
   "tile",
   "wallpaper",
-  "carpet",
   "slats",
 ]);
+
+export const wallpaperDesignSchema = z.enum([
+  "stripes",
+  "check",
+  "geometric",
+  "damask",
+  "floral",
+]);
+
+const textureId = z.string().regex(/^[a-z][a-z-]*$/);
 
 export const materialSchema = z
   .object({
@@ -21,15 +30,23 @@ export const materialSchema = z
     baseColor: hexColor,
     roughness: z.number().min(0).max(1),
     look: materialLookSchema,
+    group: z.enum(["wallpaper"]).nullable(),
     tintable: z.boolean(),
     glossy: z.boolean(),
     texture: z
+      .object({ id: textureId, size: z.number().int().positive() })
+      .strict()
+      .nullable(),
+    detail: z
       .object({
-        id: z.string().regex(/^[a-z][a-z-]*$/),
+        id: textureId,
         size: z.number().int().positive(),
+        contrast: z.number().min(0).max(1),
+        normalScale: z.number().min(0).max(2),
       })
       .strict()
       .nullable(),
+    design: wallpaperDesignSchema.nullable(),
     tile: z
       .object({
         width: z.number().int().positive(),
@@ -44,22 +61,32 @@ export const materialSchema = z
 
 export type Surface = z.infer<typeof surfaceSchema>;
 export type MaterialLook = z.infer<typeof materialLookSchema>;
+export type WallpaperDesign = z.infer<typeof wallpaperDesignSchema>;
 export type Material = z.infer<typeof materialSchema>;
 
 const plain = {
   look: "plain",
+  group: null,
   tintable: true,
   glossy: false,
   texture: null,
+  detail: null,
+  design: null,
   tile: null,
 } as const;
 
+const detail = (
+  id: string,
+  size: number,
+  contrast: number,
+  normalScale: number,
+) => ({ detail: { id, size, contrast, normalScale } });
+
 const photo = (id: string, size: number, tintable = false) => ({
+  ...plain,
   look: "photo" as const,
   tintable,
-  glossy: false,
   texture: { id, size },
-  tile: null,
 });
 
 const tile = (
@@ -68,11 +95,29 @@ const tile = (
   groutWidth: number,
   groutColor: string,
 ) => ({
+  ...plain,
   look: "tile" as const,
-  tintable: true,
   glossy: true,
-  texture: null,
   tile: { width, height, groutWidth, groutColor },
+});
+
+const paper = detail("plaster-fine", 400, 0.06, 0.5);
+
+const wallpaper = (
+  id: string,
+  baseColor: string,
+  extra: Partial<Material> = {},
+) => ({
+  id,
+  surfaces: ["wall"] as Surface[],
+  wetRoomSafe: false,
+  baseColor,
+  roughness: 0.85,
+  ...plain,
+  look: "wallpaper" as const,
+  group: "wallpaper" as const,
+  ...paper,
+  ...extra,
 });
 
 export const materials = [
@@ -84,22 +129,30 @@ export const materials = [
     roughness: 0.9,
     ...plain,
     glossy: true,
+    ...detail("plaster-fine", 1000, 0.05, 0.3),
   },
-  {
-    id: "wallpaper",
-    surfaces: ["wall"],
-    wetRoomSafe: false,
-    baseColor: "#e9e3d8",
-    roughness: 0.85,
-    ...plain,
-    look: "wallpaper",
-  },
+  wallpaper("wallpaper", "#e9e3d8"),
+  wallpaper("wallpaperStripes", "#e4dccd", { design: "stripes" }),
+  wallpaper("wallpaperCheck", "#dfe2dd", { design: "check" }),
+  wallpaper("wallpaperGeometric", "#dcd6cb", { design: "geometric" }),
+  wallpaper("wallpaperDamask", "#e6dcc8", { design: "damask" }),
+  wallpaper("wallpaperFloral", "#e2e5da", { design: "floral" }),
+  wallpaper("wallpaperLinen", "#d9d1c3", {
+    ...detail("linen", 271, 0.35, 0.9),
+  }),
+  wallpaper("wallpaperJacquard", "#cdbfab", {
+    ...detail("jacquard", 282, 0.3, 1.2),
+  }),
+  wallpaper("wallpaperConcrete", "#b6b1a9", {
+    roughness: 0.8,
+    ...detail("concrete-plaster", 1500, 0.9, 0.6),
+  }),
   {
     id: "ceramicTile",
     surfaces: ["wall", "floor"],
     wetRoomSafe: true,
     baseColor: "#eeece7",
-    roughness: 0.25,
+    roughness: 0.2,
     ...tile(200, 300, 2, "#d9d5cd"),
   },
   {
@@ -165,6 +218,7 @@ export const materials = [
     baseColor: "#c9bfae",
     roughness: 0.6,
     ...plain,
+    ...detail("plaster-fine", 800, 0.05, 0.15),
   },
   {
     id: "carpet",
@@ -173,7 +227,7 @@ export const materials = [
     baseColor: "#9c958a",
     roughness: 1,
     ...plain,
-    look: "carpet",
+    ...detail("boucle", 350, 0, 1),
   },
   {
     id: "selfLevelingFloor",
@@ -182,6 +236,7 @@ export const materials = [
     baseColor: "#cfcbc4",
     roughness: 0.25,
     ...plain,
+    ...detail("concrete-plaster", 1500, 0.12, 0.1),
   },
   {
     id: "stretchCeilingMatte",
@@ -207,6 +262,7 @@ export const materials = [
     roughness: 0.9,
     ...plain,
     glossy: true,
+    ...detail("plaster-fine", 1000, 0.04, 0.2),
   },
   {
     id: "slatCeiling",
@@ -238,6 +294,9 @@ export const materialsFor = (surface: Surface): Material[] =>
   materials.filter((material) =>
     (material.surfaces as readonly Surface[]).includes(surface),
   );
+
+export const groupMembers = (group: Material["group"]): Material[] =>
+  group ? materials.filter((material) => material.group === group) : [];
 
 const wetRooms: readonly string[] = ["bathroom", "toilet", "balcony"];
 

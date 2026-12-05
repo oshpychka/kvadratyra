@@ -67,9 +67,10 @@ describe("catalog", () => {
 describe("textures", () => {
   it("has a license entry for every texture", () => {
     const textureIds = [
-      ...materials.flatMap((material) =>
-        material.texture ? [material.texture.id] : [],
-      ),
+      ...materials.flatMap((material) => [
+        ...(material.texture ? [material.texture.id] : []),
+        ...(material.detail ? [material.detail.id] : []),
+      ]),
       ...Object.values(parquetTextures).map((texture) => texture.id),
     ];
     for (const id of textureIds)

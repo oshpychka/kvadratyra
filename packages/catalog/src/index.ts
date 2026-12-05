@@ -7,3 +7,5 @@ export * from "./templates/box";
 export * from "./openings";
 export * from "./templates/apartment-templates";
 export * from "./templates/starter";
+export * from "./furniture";
+export * from "./lights";

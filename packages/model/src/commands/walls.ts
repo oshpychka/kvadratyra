@@ -122,6 +122,14 @@ export const removeWall = (wallId: string): Command => ({
             isNodeUsed(walls, id),
         ),
       );
-      return { ...plan, walls, openings, nodes };
+      const onWall = (host: { kind: string; wallId?: string }) =>
+        host.kind === "wall" && host.wallId === wallId;
+      const items = Object.fromEntries(
+        Object.entries(plan.items).filter(([, item]) => !onWall(item.host)),
+      );
+      const lights = Object.fromEntries(
+        Object.entries(plan.lights).filter(([, light]) => !onWall(light.host)),
+      );
+      return { ...plan, walls, openings, nodes, items, lights };
     }),
 });

@@ -21,7 +21,7 @@ describe("parseProjectFile", () => {
   it("opens a saved version 1 file", () => {
     const project = parseProjectFile(JSON.stringify(fixture));
     expect(project.name).toBe("Квартира на Оболоні");
-    expect(project.formatVersion).toBe(2);
+    expect(project.formatVersion).toBe(3);
     expect(project.variants[0]?.plan.walls["w-1"]?.thickness).toBe(300);
   });
 
@@ -36,6 +36,59 @@ describe("parseProjectFile", () => {
     expect(room?.baseboard?.height).toBe(80);
     expect(opening?.sashes).toEqual([]);
     expect(finish?.pattern).toBe("straight");
+  });
+
+  it("places old items on the floor and old lights on the ceiling", () => {
+    const created = createProject({
+      name: "Квартира",
+      variantName: "Варіант 1",
+    });
+    const plan = created.variants[0]!.plan;
+    const levelId = Object.keys(plan.levels)[0]!;
+    const raw = {
+      ...created,
+      formatVersion: 2,
+      variants: [
+        {
+          ...created.variants[0],
+          plan: {
+            ...plan,
+            items: {
+              sofa: {
+                id: "sofa",
+                levelId,
+                catalogId: "sofa.straight",
+                position: { x: 1000, y: 1000, z: 0 },
+                rotation: 0,
+                mirrored: false,
+                size: { width: 2000, depth: 900, height: 800 },
+                parts: {},
+                locked: false,
+                groupId: null,
+                product: null,
+              },
+            },
+            lights: {
+              lamp: {
+                id: "lamp",
+                levelId,
+                catalogId: "light.chandelier",
+                position: { x: 1000, y: 1000, z: 2400 },
+                lumens: 1600,
+                colorTemperature: 3000,
+                color: null,
+                on: true,
+                groupId: null,
+              },
+            },
+          },
+        },
+      ],
+    };
+    const migrated = parseProjectFile(JSON.stringify(raw)).variants[0]!.plan;
+    expect(migrated.items.sofa?.host).toEqual({ kind: "floor" });
+    expect(migrated.lights.lamp?.host).toEqual({ kind: "ceiling" });
+    expect(migrated.lights.lamp?.points).toEqual([]);
   });
 
   it("accepts a freshly created project", () => {

@@ -53,6 +53,52 @@ export const ruleParams = {
         "US-036; інструкції виробників ламінату і паркету: не для приміщень з постійною вологою",
     },
   },
+  "item.collision": {
+    params: { tolerance: 1 },
+    source: { kind: "brief", reference: "US-053" },
+  },
+  "item.above-ceiling": {
+    params: {},
+    source: { kind: "brief", reference: "US-053" },
+  },
+  "item.narrow-passage": {
+    params: { minPassage: 700, ignoreBelow: 150, minHeight: 600 },
+    source: {
+      kind: "ergonomics",
+      reference:
+        "US-053; Нойферт: прохід між меблями 700 мм мінімум, 900 мм зручно. Пропозиція, не норма",
+    },
+  },
+  "item.front-blocked": {
+    params: {},
+    source: { kind: "brief", reference: "US-053" },
+  },
+  "kitchen.fridge-near-stove": {
+    params: { gasGap: 300, electricGap: 50 },
+    source: {
+      kind: "manufacturer",
+      reference:
+        "US-053; інструкції виробників холодильників: відступ від газової плити 300 мм, від електричної 50 мм. Звірити з 2–3 інструкціями",
+    },
+  },
+  "item.heavy-on-drywall": {
+    params: {},
+    source: { kind: "brief", reference: "US-053" },
+  },
+  "bed.near-window-or-radiator": {
+    params: { windowGap: 300, radiatorGap: 500 },
+    source: {
+      kind: "proposal",
+      reference: "US-053; пропозиція, не норма",
+    },
+  },
+  "item.non-standard-size": {
+    params: {},
+    source: {
+      kind: "ergonomics",
+      reference: "US-049, US-053; діапазони розмірів у каталозі меблів",
+    },
+  },
   "room.too-small": {
     params: { minArea: 1_000_000 },
     source: { kind: "brief", reference: "US-022" },

@@ -1,5 +1,6 @@
 import {
   add,
+  cross,
   distance,
   fromAngle,
   normalize,
@@ -80,15 +81,37 @@ export const sweepPolygon = (leaf: Leaf, steps = 8): Vec[] => {
   return [leaf.hinge, ...arc];
 };
 
+const PARALLEL = 0.01;
+
+const directionOf = (plan: Plan, wall: Wall) => {
+  const start = plan.nodes[wall.startNodeId];
+  const end = plan.nodes[wall.endNodeId];
+  return start && end ? normalize(sub(end, start)) : null;
+};
+
+const wallsAt = (plan: Plan, wall: Wall, nodeId: string) =>
+  Object.values(plan.walls).filter(
+    (other) =>
+      other.id !== wall.id &&
+      (other.startNodeId === nodeId || other.endNodeId === nodeId),
+  );
+
+const isStraight = (plan: Plan, wall: Wall, other: Wall) => {
+  const own = directionOf(plan, wall);
+  const theirs = directionOf(plan, other);
+  return (
+    own !== null && theirs !== null && Math.abs(cross(own, theirs)) < PARALLEL
+  );
+};
+
+export const continuesStraight = (plan: Plan, wall: Wall, nodeId: string) =>
+  wallsAt(plan, wall, nodeId).some((other) => isStraight(plan, wall, other));
+
 export const junctionInset = (plan: Plan, wall: Wall, nodeId: string) =>
   Math.max(
     0,
-    ...Object.values(plan.walls)
-      .filter(
-        (other) =>
-          other.id !== wall.id &&
-          (other.startNodeId === nodeId || other.endNodeId === nodeId),
-      )
+    ...wallsAt(plan, wall, nodeId)
+      .filter((other) => !isStraight(plan, wall, other))
       .map((other) => other.thickness / 2),
   );
 
