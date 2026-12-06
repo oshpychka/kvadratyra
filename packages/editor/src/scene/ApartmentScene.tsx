@@ -3,6 +3,9 @@ import { Canvas } from "@react-three/fiber";
 import { useMemo } from "react";
 import { NeutralToneMapping } from "three";
 import { useEditorUi } from "../store/editor-ui-store";
+import { FlythroughDirector } from "../flythrough/FlythroughDirector";
+import { FlythroughPath } from "../flythrough/FlythroughPath";
+import { useFlythrough } from "../flythrough/flythrough-store";
 import { ApartmentMeshes, planBounds } from "./ApartmentMeshes";
 import { WalkControls } from "../walk/WalkControls";
 import { OrbitView } from "./OrbitView";
@@ -56,8 +59,11 @@ export function ApartmentScene({
       ],
   );
   const firstPerson = view === "walk" || view === "fly" ? view : null;
+  const touring = useFlythrough((state) => state.status !== "idle");
   const showCeiling =
-    useEditorUi((state) => state.showCeiling) || firstPerson !== null;
+    useEditorUi((state) => state.showCeiling) ||
+    firstPerson !== null ||
+    touring;
   const timeOfDay = useEditorUi((state) => state.timeOfDay);
   const revision = useMemo(
     () => ({ plan, settings, showCeiling, timeOfDay }),
@@ -106,8 +112,10 @@ export function ApartmentScene({
         showCeiling={showCeiling}
       />
       <SceneRenderer revision={revision} occlusion={preset.occlusion} />
-      <QualityWatch />
-      {firstPerson ? (
+      {!touring && <QualityWatch />}
+      {!readOnly && <FlythroughDirector project={project} />}
+      {!readOnly && <FlythroughPath project={project} />}
+      {touring ? null : firstPerson ? (
         <WalkControls project={project} mode={firstPerson} />
       ) : (
         <>

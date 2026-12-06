@@ -1,5 +1,5 @@
 import { t } from "@kvadratura/i18n";
-import { buttonStyles, Island, Spinner } from "@kvadratura/ui";
+import { buttonStyles, cx, Island, Spinner } from "@kvadratura/ui";
 import { MonitorSmartphone } from "lucide-react";
 import { useState } from "react";
 import { useAutosave } from "../hooks/useAutosave";
@@ -16,6 +16,9 @@ import type { FrameStats } from "../scene/StatsProbe";
 import { ApartmentScene } from "../scene/ApartmentScene";
 import { SceneSelectionBar } from "../scene/SceneSelectionBar";
 import { WalkOverlay } from "../walk/WalkOverlay";
+import { FlythroughOverlay } from "../flythrough/FlythroughOverlay";
+import { FlythroughPanel } from "../flythrough/FlythroughPanel";
+import { useFlythrough } from "../flythrough/flythrough-store";
 import { useEditorUi } from "../store/editor-ui-store";
 import { selectProject, useProjectStore } from "../store/project-store";
 import { BlockedNotice } from "./BlockedNotice";
@@ -39,7 +42,11 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
   const findings = useProjectStore((state) => state.findings);
   const view = useEditorUi((state) => state.view);
   const catalogOpen = useEditorUi((state) => state.catalogOpen);
-  const editing = view === "plan" || view === "3d";
+  const flythrough = useFlythrough((state) =>
+    state.status !== "idle" ? "running" : state.open ? "open" : "closed",
+  );
+  const flythroughOpen = flythrough === "open" && view !== "plan";
+  const editing = (view === "plan" || view === "3d") && !flythroughOpen;
   const [stats, setStats] = useState<FrameStats | null>(null);
   const [continuous, setContinuous] = useState(false);
   const { status, online, save } = useAutosave(project);
@@ -87,7 +94,12 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         )}
       </main>
 
-      <div className="pointer-events-none absolute inset-0 hidden p-3 md:block [&>*]:pointer-events-auto">
+      <div
+        className={cx(
+          "pointer-events-none absolute inset-0 hidden p-3 [&>*]:pointer-events-auto",
+          flythrough !== "running" && "md:block",
+        )}
+      >
         <header
           aria-label={t("editor.toolbar")}
           className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3 [&>*]:pointer-events-auto"
@@ -114,6 +126,11 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         <div className="absolute bottom-3 left-3">
           <ViewControls />
         </div>
+        {flythroughOpen && (
+          <div className="absolute bottom-17 left-3">
+            <FlythroughPanel project={project} />
+          </div>
+        )}
         <div className="absolute bottom-17 left-1/2 -translate-x-1/2">
           <Tour />
         </div>
@@ -147,6 +164,7 @@ export function Editor({ showDevTools }: { showDevTools: boolean }) {
         </Island>
       </div>
 
+      {view !== "plan" && <FlythroughOverlay />}
       <EditorNotices project={project} status={status} />
       <TabNotice state={tabs.state} onTakeOver={tabs.takeOver} />
       <DeleteWallDialog />

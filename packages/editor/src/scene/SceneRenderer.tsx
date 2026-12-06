@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { onTextureLoad } from "./finish-textures";
 import { occlusionComposer } from "./occlusion-composer";
+import { registerFrameTarget } from "./frame-target";
 import { captureFrame, registerSnapshot } from "./snapshot";
 
 type SceneRendererProps = {
@@ -39,6 +40,11 @@ export function SceneRenderer({ revision, occlusion }: SceneRendererProps) {
   useEffect(
     () => registerSnapshot(() => captureFrame(gl, composer, scene)),
     [gl, composer, scene],
+  );
+
+  useEffect(
+    () => registerFrameTarget({ gl, composer, scene, camera }),
+    [gl, composer, scene, camera],
   );
 
   useFrame(() => composer.render(), 1);

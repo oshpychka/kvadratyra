@@ -27,4 +27,5 @@ export const ukLegal = {
   "licenses.kind.texture": "Текстури",
   "licenses.kind.hdri": "Освітлення",
   "licenses.kind.model": "Моделі",
+  "licenses.kind.library": "Запис відео",
 } as const;

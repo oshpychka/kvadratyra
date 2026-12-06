@@ -12,6 +12,7 @@ import {
   Sun,
   Undo2,
 } from "lucide-react";
+import { FlythroughButton } from "../flythrough/FlythroughButton";
 import { useEditorUi } from "../store/editor-ui-store";
 import { useProjectStore } from "../store/project-store";
 import { QualityMenu } from "./QualityMenu";
@@ -152,6 +153,7 @@ export function ViewControls() {
           <Divider />
           <QualityMenu />
           <SnapshotButton />
+          <FlythroughButton />
         </>
       )}
     </Island>

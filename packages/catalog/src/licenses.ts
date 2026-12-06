@@ -4,10 +4,10 @@ export const licenseEntrySchema = z
   .object({
     id: z.string().min(1),
     title: z.string().min(1),
-    kind: z.enum(["font", "texture", "hdri", "model", "icon"]),
+    kind: z.enum(["font", "texture", "hdri", "model", "icon", "library"]),
     author: z.string().min(1),
     source: z.url(),
-    license: z.enum(["OFL-1.1", "CC0-1.0", "ISC", "MIT"]),
+    license: z.enum(["OFL-1.1", "CC0-1.0", "ISC", "MIT", "MPL-2.0"]),
   })
   .strict();
 
@@ -29,6 +29,14 @@ export const licenses = [
     author: "Lucide Contributors",
     source: "https://lucide.dev",
     license: "ISC",
+  },
+  {
+    id: "library.mediabunny",
+    title: "Mediabunny",
+    kind: "library",
+    author: "Vanilagy",
+    source: "https://mediabunny.dev",
+    license: "MPL-2.0",
   },
   {
     id: "texture.laminate-oak",

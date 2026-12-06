@@ -36,7 +36,7 @@ export const useSnapshotReady = () =>
 
 export const takeSnapshot = () => capture?.() ?? Promise.resolve(null);
 
-const setHelpersVisible = (scene: Scene, visible: boolean) =>
+export const setHelpersVisible = (scene: Scene, visible: boolean) =>
   scene.traverse((object) => {
     if (object.userData.helper) object.visible = visible;
   });

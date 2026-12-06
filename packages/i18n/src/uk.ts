@@ -1,5 +1,6 @@
 import { formatLength, NBSP } from "./format";
 import type { PluralForms } from "./plural";
+import { ukFlythrough } from "./uk-flythrough";
 import { ukFurniture } from "./uk-furniture";
 import { ukGroup } from "./uk-group";
 import { ukLanding } from "./uk-landing";
@@ -20,6 +21,7 @@ const axisNames: Record<string, string> = {
 
 export const uk = {
   ...ukFurniture,
+  ...ukFlythrough,
   ...ukWalk,
   ...ukGroup,
   ...ukSystem,

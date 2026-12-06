@@ -51,3 +51,11 @@ export const formatHour = (hours: number) => {
   const minutes = Math.round(hours * 60) % (24 * 60);
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 };
+
+export const formatDuration = (seconds: number) => {
+  const total = Math.max(1, Math.round(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  if (minutes === 0) return `${rest}${NBSP}с`;
+  return `${minutes}${NBSP}хв ${String(rest).padStart(2, "0")}${NBSP}с`;
+};
