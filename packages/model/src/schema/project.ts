@@ -8,8 +8,9 @@ import {
   roomSchema,
   wallSchema,
 } from "./structure";
+import { cameraPathSchema } from "./camera-path";
 
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
 const MAX_ENTITIES = 5000;
 
@@ -50,6 +51,7 @@ export const planSchema = z
     rooms: entityMap(roomSchema),
     items: entityMap(itemSchema),
     lights: entityMap(lightSchema),
+    cameraPath: cameraPathSchema,
   })
   .strict();
 
@@ -131,4 +133,4 @@ export type Variant = z.infer<typeof variantSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type Dismissals = z.infer<typeof dismissalsSchema>;
 export type Project = z.infer<typeof projectSchema>;
-export type EntityKind = keyof Plan;
+export type EntityKind = Exclude<keyof Plan, "cameraPath">;

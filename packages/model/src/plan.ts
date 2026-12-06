@@ -1,4 +1,5 @@
 import type { Plan, Project } from "./schema/project";
+import { emptyCameraPath } from "./schema/camera-path";
 
 export const createId = () => crypto.randomUUID();
 
@@ -10,6 +11,7 @@ export const emptyPlan = (levelId: string): Plan => ({
   rooms: {},
   items: {},
   lights: {},
+  cameraPath: emptyCameraPath(),
 });
 
 export const activePlan = (project: Project): Plan => {

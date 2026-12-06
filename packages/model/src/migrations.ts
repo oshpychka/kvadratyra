@@ -81,6 +81,11 @@ const planV3 = (plan: RawRecord): RawRecord => ({
   })),
 });
 
+const planV4 = (plan: RawRecord): RawRecord => ({
+  cameraPath: { points: [], speed: 700 },
+  ...plan,
+});
+
 const migratePlans =
   (update: (plan: RawRecord) => RawRecord, formatVersion: number): Migration =>
   (project) => ({
@@ -100,6 +105,7 @@ const migratePlans =
 const migrations: Record<number, Migration> = {
   1: migratePlans(planV2, 2),
   2: migratePlans(planV3, 3),
+  3: migratePlans(planV4, 4),
 };
 
 export class ProjectFileError extends Error {

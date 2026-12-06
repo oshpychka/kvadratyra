@@ -21,7 +21,11 @@ describe("parseProjectFile", () => {
   it("opens a saved version 1 file", () => {
     const project = parseProjectFile(JSON.stringify(fixture));
     expect(project.name).toBe("Квартира на Оболоні");
-    expect(project.formatVersion).toBe(3);
+    expect(project.formatVersion).toBe(4);
+    expect(project.variants[0]?.plan.cameraPath).toEqual({
+      points: [],
+      speed: 700,
+    });
     expect(project.variants[0]?.plan.walls["w-1"]?.thickness).toBe(300);
   });
 
