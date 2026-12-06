@@ -21,9 +21,7 @@ export function AnimatedLighting({
   center,
   reach,
 }: AnimatedLightingProps) {
-  const [timeOfDay, setTimeOfDay] = useState(() =>
-    rounded(timeOfDayAt(clockRef.current)),
-  );
+  const [timeOfDay, setTimeOfDay] = useState(() => rounded(timeOfDayAt(0)));
 
   useFrame(() => {
     const next = rounded(timeOfDayAt(clockRef.current));
